@@ -1,0 +1,33 @@
+# Mis juegos 🎈🦖
+
+Colección de juegos educativos para niños de 3 a 5 años, en español, con voz y sin necesidad de saber leer. Funcionan en el navegador de cualquier tablet, celular o computadora, sin instalar nada.
+
+## Juegos
+
+| Juego | Qué aprende |
+|---|---|
+| **Globos** | Colores. Revienta globos y la voz dice el color. |
+| **Dinos** | Causa y efecto, y conteo (4+). Toca huevos hasta que nace un dinosaurio. |
+| **Números y letras** | Contar del 1 al 10 y reconocer las vocales. |
+| **Camino del dino** | Programación: secuencias de flechas para llevar al dino a la manzana. |
+| **Robot bailarín** | Programación: secuencias y memoria, copiando el baile del robot. |
+| **Animalitos** | Animales de la granja y sus sonidos. |
+
+Arriba del menú hay un selector **3 años / 4+ años** que hace todos los juegos más retadores.
+
+## Cómo jugar
+
+Abre `index.html` en el navegador, o publícalo con GitHub Pages (ver abajo).
+
+## Publicar con GitHub Pages
+
+1. En el repositorio, ve a **Settings → Pages**.
+2. En **Source** elige **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
+3. Guarda. En uno o dos minutos el sitio queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
+
+## Archivos
+
+- `index.html`: menú principal
+- `globos.html`, `dinos.html`, `numeros.html`, `programa.html`, `robot.html`, `animales.html`: los juegos
+
+Cada juego es un solo archivo HTML, sin dependencias ni compilación. La voz usa la síntesis de voz del navegador (`speechSynthesis`) y los sonidos se generan con Web Audio.
