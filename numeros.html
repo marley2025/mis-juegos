@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Números y letras</title>
+<meta name="claude:search" content="Juego educativo para niños de preescolar con dos actividades: contar objetos tocándolos uno por uno mientras una voz dice los números en español, y encontrar las vocales en cubos de juguete con dibujos (abeja, elefante, iglú, oso, uva). Sin texto que leer, con voz, confeti y estrellas. Parecido a un juego de aprender a contar y el abecedario para niños pequeños.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, paciente, festivo; nunca regaña
+   IDEA: un cuarto de juegos con cubos de madera y un tapete
+   PICTURE: los objetos para contar y los cubos de letras llenan la pantalla
+   COLOUR and TYPE: pared amarilla suave, piso de madera, cubos de colores primarios; Baloo 2
+   LAYOUT: menú con dos botones gigantes; dentro, pregunta arriba y juego al centro */
+:root{color-scheme:light dark;--wall:light-dark(#fff1c9,#2a2350);--wall2:light-dark(#ffe39a,#3a2f6b);--floor:light-dark(#d9a066,#5a3d2b);--ink:light-dark(#4a2c14,#fff3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script><style>.emb #home{left:74px}</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:linear-gradient(var(--wall),var(--wall2) 72%,var(--floor) 72%);overflow:hidden}
+#stage::after{content:"";position:absolute;left:0;right:0;top:72%;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(0,0,0,.08) 120px 123px);pointer-events:none}
+.bunting{position:absolute;top:0;left:0;width:100%;height:60px;pointer-events:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:5px solid #3a86ff;outline-offset:4px}
+#hud{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 56px);left:76px;right:76px;display:flex;justify-content:center;gap:6px;pointer-events:none;z-index:5}
+.star{width:36px;height:36px}
+.corner{position:absolute;top:max(10px,env(safe-area-inset-top));width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.8);box-shadow:0 4px 0 rgba(0,0,0,.12);display:grid;place-items:center;z-index:9}
+#home{left:max(10px,env(safe-area-inset-left))}#mute{right:max(10px,env(safe-area-inset-right))}
+.view{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:110px 16px 24px;gap:2vh}
+.view.on{display:flex}
+#menu{flex-direction:row;flex-wrap:wrap;gap:6vw}
+.big{width:min(40vw,40vh,280px);aspect-ratio:1;border:0;border-radius:36px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(44px,10vw,90px);line-height:1;box-shadow:0 12px 0 rgba(0,0,0,.2),0 20px 40px rgba(0,0,0,.15);animation:pulse 1.6s ease-in-out infinite}
+.big:active{transform:translateY(8px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#goNum{background:#3a86ff}#goLet{background:#ff4d6d;animation-delay:-.8s}
+@keyframes pulse{50%{scale:1.05}}
+.ask{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.75);border:0;border-radius:999px;padding:6px 22px 6px 8px;font-weight:800;font-size:clamp(30px,7vw,60px);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.1);min-height:72px}
+:root[data-theme=dark] .ask{background:rgba(255,255,255,.15)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{background:rgba(255,255,255,.15)}}
+.ear{width:58px;height:58px;border-radius:50%;background:#ffd23f;display:grid;place-items:center;flex:none}
+#pick{display:flex;gap:4vmin;justify-content:center}#pick:empty{display:none}
+.pk{width:clamp(70px,18vmin,120px);aspect-ratio:1;border:0;border-radius:50%;color:#fff;font-weight:800;font-size:clamp(40px,10vmin,70px);line-height:1;box-shadow:0 7px 0 rgba(0,0,0,.2)}
+.pk.no{animation:no .45s}
+#items{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2vmin;max-width:900px;width:100%;flex:1}
+.it{position:relative;border:0;background:none;padding:0;width:var(--s);height:var(--s);transition:transform .2s}
+.it svg{width:100%;height:100%;filter:drop-shadow(0 5px 3px rgba(0,0,0,.15))}
+.it.done{animation:hop .4s}
+@keyframes hop{50%{transform:translateY(-22%) scale(1.1)}}
+.badge{position:absolute;right:-4%;top:-4%;width:46%;aspect-ratio:1;border-radius:50%;background:#3a86ff;color:#fff;font-weight:800;font-size:calc(var(--s)*.3);display:grid;place-items:center;border:4px solid #fff;line-height:1}
+#bigNum{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6;opacity:0;transform:scale(.4);transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#bigNum.show{opacity:1;transform:scale(1)}
+#bigNum span{font-weight:800;font-size:min(48vw,48vh);line-height:1;color:#ffd23f;-webkit-text-stroke:8px #4a2c14;paint-order:stroke fill;text-shadow:0 14px 0 rgba(0,0,0,.2)}
+#blocks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4vmin;flex:1}
+.blk{width:min(28vw,32vh,230px);aspect-ratio:1;border:0;border-radius:22px;position:relative;color:#fff;box-shadow:inset 0 -12px 0 rgba(0,0,0,.18),inset 0 0 0 10px rgba(255,255,255,.25),0 10px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6% 6% 12%;transition:transform .3s}
+.blk b{font-size:min(15vw,17vh,120px);line-height:.9;font-weight:800;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.blk svg{width:48%;height:auto}
+.blk.no{animation:no .45s}
+@keyframes no{20%,60%{transform:translateX(-10px) rotate(-4deg)}40%,80%{transform:translateX(10px) rotate(4deg)}}
+.blk.yes{transform:scale(1.18) rotate(-3deg);z-index:2}
+.blk.fade{opacity:.35;transform:scale(.9)}
+#party{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;opacity:0;transition:opacity .3s}
+#party.show{opacity:1}
+#party span{font-weight:800;font-size:clamp(54px,13vw,120px);color:#ffd23f;-webkit-text-stroke:5px #4a2c14;paint-order:stroke fill;animation:bounce .6s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-18px) rotate(-3deg)}}
+.bit{position:absolute;width:14px;height:14px;border-radius:3px;pointer-events:none;z-index:7}
+</style>
+<div id="stage">
+  <svg class="bunting" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6 Q500 40 1000 6" stroke="#b07a45" stroke-width="2" fill="none"/>
+    <g id="flags"></g>
+  </svg>
+  <button id="home" class="corner" aria-label="Inicio"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="#ff8c2b"/></svg></button>
+  <button id="mute" class="corner" aria-label="Sonido"><svg width="26" height="26" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="#4a2c14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="hud" aria-label="Estrellas"></div>
+
+  <div id="menu" class="view on">
+    <button id="goNum" class="big" aria-label="Números">1 2 3</button>
+    <button id="goLet" class="big" aria-label="Letras">A E I</button>
+  </div>
+
+  <div id="vNum" class="view">
+    <button class="ask" id="askNum" aria-label="Repetir"><span class="ear"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8" fill="none" stroke="#4a2c14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="askNumT">¡A contar!</span></button>
+    <div id="items"></div>
+    <div id="pick"></div>
+  </div>
+
+  <div id="vLet" class="view">
+    <button class="ask" id="askLet" aria-label="Repetir"><span class="ear"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8" fill="none" stroke="#4a2c14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="askLetT">¿A?</span></button>
+    <div id="blocks"></div>
+  </div>
+
+  <div id="bigNum"><span></span></div>
+  <div id="party"><span>¡Muy bien!</span></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),hud=$('hud');
+const COL=['#ff4d6d','#3a86ff','#ffbe0b','#38c172','#9b5de5','#ff8c2b'];
+$('flags').innerHTML=Array.from({length:14},(_,i)=>{const x=i*72+20,y=6+34*Math.sin(Math.PI*(x/1000));return `<path d="M${x} ${y-14} l30 0 l-15 34z" fill="${COL[i%COL.length]}"/>`}).join('');
+
+/* ---------- dibujos ---------- */
+const face=(x,y,s=1)=>`<circle cx="${x-9*s}" cy="${y}" r="${3.6*s}" fill="#222"/><circle cx="${x+9*s}" cy="${y}" r="${3.6*s}" fill="#222"/><path d="M${x-6*s} ${y+8*s} Q${x} ${y+14*s} ${x+6*s} ${y+8*s}" stroke="#222" stroke-width="${2.6*s}" fill="none" stroke-linecap="round"/>`;
+const THINGS=[
+  {one:'manzana',many:'manzanas',f:1,svg:`<path d="M50 30 C30 18 10 32 14 58 C18 82 38 94 50 86 C62 94 82 82 86 58 C90 32 70 18 50 30Z" fill="#ff3b4e"/><path d="M50 30 Q52 18 56 10" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M56 18 Q72 6 80 16 Q68 26 56 18Z" fill="#38c172"/><ellipse cx="32" cy="44" rx="6" ry="10" fill="#fff" opacity=".4"/>${face(50,58)}`},
+  {one:'estrella',many:'estrellas',f:1,svg:`<path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36Z" fill="#ffd23f" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>${face(50,52,.9)}`},
+  {one:'pez',many:'peces',f:0,svg:`<path d="M70 50 L96 28 L92 50 L96 72Z" fill="#ff8c2b"/><ellipse cx="44" cy="50" rx="36" ry="26" fill="#ffa94d"/><path d="M40 26 Q50 14 60 28" fill="#ff8c2b"/><circle cx="26" cy="44" r="5" fill="#222"/><circle cx="27.5" cy="42.5" r="1.6" fill="#fff"/><path d="M16 58 Q22 62 28 58" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M48 36 Q56 50 48 64 M60 38 Q68 50 60 62" stroke="#ff8c2b" stroke-width="3" fill="none"/>`},
+  {one:'pato',many:'patos',f:0,svg:`<ellipse cx="46" cy="64" rx="36" ry="24" fill="#ffd23f"/><circle cx="62" cy="34" r="20" fill="#ffd23f"/><path d="M78 36 Q94 36 92 44 Q84 48 76 44Z" fill="#ff8c2b"/><circle cx="66" cy="30" r="4" fill="#222"/><path d="M24 58 Q40 50 50 66 Q36 74 24 58Z" fill="#f5b800"/>`}
+];
+const VOW=[
+  {l:'A',w:'abeja',c:'#ff4d6d',svg:`<ellipse cx="34" cy="30" rx="16" ry="12" fill="#fff" opacity=".9"/><ellipse cx="56" cy="26" rx="16" ry="12" fill="#fff" opacity=".9"/><ellipse cx="50" cy="58" rx="34" ry="24" fill="#ffd23f"/><path d="M40 36 v44 M58 36 v44" stroke="#222" stroke-width="9"/><circle cx="74" cy="54" r="4" fill="#222"/><path d="M14 58 l-8 0" stroke="#222" stroke-width="4" stroke-linecap="round"/>`},
+  {l:'E',w:'elefante',c:'#3a86ff',svg:`<ellipse cx="24" cy="46" rx="18" ry="24" fill="#a9b4c2"/><ellipse cx="76" cy="46" rx="18" ry="24" fill="#a9b4c2"/><circle cx="50" cy="44" r="28" fill="#c3ccd8"/><path d="M50 56 Q50 88 64 90" stroke="#c3ccd8" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="40" cy="40" r="4" fill="#222"/><circle cx="60" cy="40" r="4" fill="#222"/>`},
+  {l:'I',w:'iglú',c:'#38c172',svg:`<path d="M8 86 Q8 22 50 22 Q92 22 92 86Z" fill="#fff" stroke="#bfe3f5" stroke-width="3"/><path d="M14 66 H86 M10 80 H90 M20 50 H80 M34 34 H66 M40 50 V66 M62 50 V66 M30 66 V80 M70 66 V80 M50 34 V50" stroke="#bfe3f5" stroke-width="3"/><path d="M38 86 Q38 62 50 62 Q62 62 62 86Z" fill="#2d4a6b"/>`},
+  {l:'O',w:'oso',c:'#ff8c2b',svg:`<circle cx="24" cy="26" r="13" fill="#8a5a2b"/><circle cx="76" cy="26" r="13" fill="#8a5a2b"/><circle cx="50" cy="54" r="36" fill="#a86b32"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#e8c39a"/><ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#222"/><circle cx="37" cy="46" r="4.5" fill="#222"/><circle cx="63" cy="46" r="4.5" fill="#222"/>`},
+  {l:'U',w:'uva',c:'#9b5de5',svg:`<path d="M50 18 Q52 8 58 4" stroke="#7a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 14 Q70 4 80 14 Q66 22 52 14Z" fill="#38c172"/><g fill="#7b3fc4"><circle cx="36" cy="32" r="12"/><circle cx="60" cy="32" r="12"/><circle cx="48" cy="50" r="12"/><circle cx="26" cy="50" r="12"/><circle cx="70" cy="50" r="12"/><circle cx="38" cy="68" r="12"/><circle cx="62" cy="68" r="12"/><circle cx="50" cy="86" r="12"/></g><g fill="#fff" opacity=".35"><circle cx="32" cy="28" r="3"/><circle cx="56" cy="28" r="3"/><circle cx="44" cy="46" r="3"/></g>`}
+];
+const WORDS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+
+/* ---------- estado ---------- */
+const GOAL=5;const AGE4=/[?&]nivel=4/.test(location.search);let mode='menu',stars=0,muted=false,ctx=null,busy=false,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function drawHud(){hud.innerHTML=mode==='menu'?'':Array.from({length:GOAL},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.7)'}" stroke="${i<stars?'#e0a800':'#d8c08a'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
+function go(m){
+  clearTimers();busy=false;mode=m;stars=0;
+  for(const v of ['menu','vNum','vLet'])$(v).classList.toggle('on',v===(m==='menu'?'menu':m==='num'?'vNum':'vLet'));
+  $('home').style.visibility=m==='menu'?'hidden':'visible';
+  $('bigNum').classList.remove('show');$('party').classList.remove('show');
+  drawHud();
+  if(m==='num')numRound();else if(m==='let')letRound();
+  else if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+
+/* ---------- números ---------- */
+let N=0,counted=0,thing;
+function numRound(){
+  busy=false;counted=0;
+  const max=stars<2?3:5,maxAll=stars>=3&&Math.random()<.3?10:max;
+  let n;do{n=AGE4?3+Math.floor(Math.random()*8):1+Math.floor(Math.random()*maxAll)}while(n===N);N=n;$('pick').innerHTML='';
+  thing=THINGS[Math.floor(Math.random()*THINGS.length)];
+  const box=$('items'),s=Math.min(innerWidth*(N>6?.17:N>3?.22:.27),innerHeight*(N>6?.2:.26),190);
+  box.style.setProperty('--s',s+'px');
+  box.innerHTML=Array.from({length:N},(_,i)=>`<button class="it" data-i="${i}" aria-label="${thing.one}"><svg viewBox="0 0 100 100">${thing.svg}</svg></button>`).join('');
+  $('askNumT').textContent='¿Cuántos hay?';
+  say(`¿Cuántos ${thing.f?'hay? Cuenta las':'hay? Cuenta los'} ${thing.many}. Tócalos uno por uno.`);
+}
+$('items').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.it');if(!b||busy||b.classList.contains('done'))return;
+  e.preventDefault();counted++;b.classList.add('done');
+  b.insertAdjacentHTML('beforeend',`<span class="badge">${counted}</span>`);
+  b.querySelector('.badge').style.background=COL[(counted-1)%COL.length];
+  blip(counted);say(WORDS[counted]);
+  $('askNumT').textContent=counted;
+  if(counted===N&&AGE4){busy=true;later(askWhich,700);return}
+  if(counted===N){busy=true;later(()=>{
+    const w=N===1?(thing.f?'Una':'Un'):WORDS[N][0].toUpperCase()+WORDS[N].slice(1);
+    $('bigNum').querySelector('span').textContent=N;$('bigNum').classList.add('show');
+    say(`¡${w} ${N===1?thing.one:thing.many}! ¡Muy bien!`);confettiAt(innerWidth/2,innerHeight/2);ding();
+    win(()=>{$('bigNum').classList.remove('show');numRound()});
+  },700)}
+});
+function askWhich(){
+  const o=new Set([N]);while(o.size<3){const k=Math.max(1,Math.min(10,N+Math.floor(Math.random()*7)-3));o.add(k)}
+  $('askNumT').textContent='¿Cuántos?';
+  $('pick').innerHTML=[...o].sort(()=>Math.random()-.5).map((k,i)=>`<button class="pk" data-n="${k}" style="background:${COL[i*2%COL.length]}">${k}</button>`).join('');
+  say(`¿Cuántos ${thing.many} hay? Toca el número.`);
+}
+$('pick').addEventListener('click',e=>{
+  const b=e.target.closest('.pk');if(!b)return;const k=+b.dataset.n;
+  if(k===N){$('pick').innerHTML='';const w=WORDS[N][0].toUpperCase()+WORDS[N].slice(1);
+    $('bigNum').querySelector('span').textContent=N;$('bigNum').classList.add('show');
+    say(`¡Sí! ¡${w} ${thing.many}!`);confettiAt(innerWidth/2,innerHeight/2);ding();
+    win(()=>{$('bigNum').classList.remove('show');numRound()});}
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');boop();say(`Ese es el ${WORDS[k]}. Mira los números en los ${thing.many}.`)}
+});
+$('askNum').addEventListener('click',()=>{if(!busy)say(counted?`Llevas ${WORDS[counted]}. Sigue contando.`:`Cuenta los ${thing.many}. Tócalos uno por uno.`.replace('los manzanas','las manzanas').replace('los estrellas','las estrellas'))});
+
+/* ---------- letras ---------- */
+let target;
+function letRound(){
+  busy=false;
+  let t;do{t=VOW[Math.floor(Math.random()*VOW.length)]}while(t===target);target=t;
+  const others=VOW.filter(v=>v!==target).sort(()=>Math.random()-.5).slice(0,AGE4?2:(stars<2?1:2));
+  const opts=[target,...others].sort(()=>Math.random()-.5);
+  $('blocks').innerHTML=opts.map(v=>`<button class="blk" data-l="${v.l}" style="background:${v.c}" aria-label="Letra ${v.l}"><b>${v.l}</b>${AGE4?'':`<svg viewBox="0 0 100 100">${v.svg}</svg>`}</button>`).join('');
+  if(AGE4){$('askLetT').innerHTML=`<svg viewBox="0 0 100 100" width="62" height="62" style="vertical-align:middle">${target.svg}</svg> ¿?`;say(`¿Con qué letra empieza ${target.w}?`)}
+  else{$('askLetT').textContent='¿'+target.l+'?';say(`¿Dónde está la ${target.l}?`)}
+}
+$('blocks').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.blk');if(!b||busy)return;e.preventDefault();
+  const v=VOW.find(x=>x.l===b.dataset.l);
+  if(v===target){
+    busy=true;b.classList.add('yes');
+    document.querySelectorAll('.blk').forEach(x=>{if(x!==b)x.classList.add('fade')});
+    const r=b.getBoundingClientRect();confettiAt(r.left+r.width/2,r.top+r.height/2);ding();
+    say(`¡Sí! ¡${v.l}! ${v.l} de ${v.w}.`);
+    later(()=>win(letRound),600);
+  }else{
+    b.classList.remove('no');void b.offsetWidth;b.classList.add('no');boop();
+    say(AGE4?`Esa es la ${v.l}, de ${v.w}. ¿Con qué letra empieza ${target.w}?`:`Esa es la ${v.l}, de ${v.w}. ¿Dónde está la ${target.l}?`);
+  }
+});
+$('askLet').addEventListener('click',()=>{if(!busy)say(AGE4?`¿Con qué letra empieza ${target.w}?`:`¿Dónde está la ${target.l}?`)});
+
+/* ---------- premio ---------- */
+function win(next){
+  stars++;drawHud();
+  if(stars>=GOAL){
+    later(()=>{$('party').classList.add('show');tune();say('¡Muy bien! ¡Eres una campeona!');
+      for(let k=0;k<7;k++)later(()=>confettiAt(Math.random()*innerWidth,Math.random()*innerHeight*.6),k*170)},1600);
+    later(()=>{$('party').classList.remove('show');stars=0;drawHud();next()},5200);
+  }else later(next,2600);
+}
+function confettiAt(x,y){
+  for(let i=0;i<18;i++){const p=document.createElement('div');p.className='bit';p.style.background=COL[i%COL.length];p.style.left=x+'px';p.style.top=y+'px';if(i%2)p.style.borderRadius='50%';stage.appendChild(p);
+    const a=Math.random()*Math.PI*2,d=80+Math.random()*120;
+    p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+70}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:900+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>p.remove()}
+}
+
+/* ---------- sonido ---------- */
+function tone(f,t0,dur,type='triangle',vol=.22){if(muted||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+dur)}
+const SCALE=[523,587,659,698,784,880,988,1047,1175,1319];
+function blip(n){tone(SCALE[(n-1)%SCALE.length],0,.18,'sine',.25)}
+function ding(){tone(784,0,.25);tone(1047,.1,.35)}
+function boop(){tone(330,0,.15,'sine',.2);tone(262,.1,.2,'sine',.2)}
+function tune(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,.3))}
+function say(txt){
+  if(muted||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';u.rate=.82;u.pitch=1.25;
+    const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}}
+
+$('goNum').addEventListener('click',()=>{unlock();go('num')});
+$('goLet').addEventListener('click',()=>{unlock();go('let')});
+$('home').addEventListener('click',()=>go('menu'));
+$('mute').addEventListener('click',()=>{muted=!muted;$('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+go('menu');
+}
+</script>
+</body>
+</html>

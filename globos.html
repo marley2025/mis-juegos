@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Globos de colores</title>
+<meta name="claude:search" content="Juego infantil para niños pequeños: globos con carita suben por un cielo soleado y al tocarlos revientan con confeti mientras una voz dice su color en español. Pantalla grande, sin texto que leer, pensado para tablets y teléfonos. Parecido a un juego de reventar burbujas o globos para preescolar.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, tierno, cero lectura necesaria
+   IDEA: una feria en el parque, globos que se escapan al cielo
+   PICTURE: el cielo completo es el juego; colinas, sol y nubes de fondo
+   COLOUR and TYPE: azul cielo, verde pasto, globos saturados; Baloo 2 redondeada
+   LAYOUT: pantalla completa, contador de estrellas arriba, nada más */
+:root{color-scheme:light dark;--sky1:light-dark(#7fd3ff,#1b2a6b);--sky2:light-dark(#d9f3ff,#3b3f8f);--hill1:light-dark(#7ccf5c,#2f6b3a);--hill2:light-dark(#5bb544,#245530);--ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script><style></style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cloud{animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 16px;pointer-events:none;z-index:5}
+.star{width:34px;height:34px;transition:transform .3s}
+.star.on{transform:scale(1.15)}
+#word{position:absolute;left:0;right:0;top:20%;text-align:center;font-weight:800;font-size:clamp(48px,12vw,110px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1);z-index:6}
+#word.show{opacity:1;transform:scale(1)}
+.b{position:absolute;cursor:pointer;will-change:transform;z-index:3}
+.b svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,40,.18))}
+.b .wob{animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.bit{position:absolute;width:14px;height:14px;border-radius:3px;pointer-events:none;z-index:4}
+#start{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:rgba(0,30,80,.25)}
+#play{width:min(58vw,260px);aspect-ratio:1;border-radius:50%;border:0;background:#ff4d6d;box-shadow:0 12px 0 #c22a49,0 20px 40px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
+#play:active{transform:translateY(8px);box-shadow:0 4px 0 #c22a49}
+#play:focus-visible{outline:6px solid #fff;outline-offset:6px}
+@keyframes pulse{50%{scale:1.06}}
+#party{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;opacity:0;transition:opacity .3s}
+#party.show{opacity:1}
+#party span{font-weight:800;font-size:clamp(54px,14vw,130px);color:#ffd23f;text-shadow:0 5px 0 #e07a00,0 10px 30px rgba(0,0,0,.25);animation:bounce .6s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-18px) rotate(-3deg)}}
+#mute{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.7);z-index:9;cursor:pointer;display:grid;place-items:center}
+#mute:focus-visible{outline:4px solid #fff}
+</style>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="840" cy="150" r="80" fill="#ffd23f"/><circle cx="840" cy="150" r="110" fill="#ffd23f" opacity=".25"/>
+    <g class="cloud" fill="#fff" opacity=".9"><ellipse cx="150" cy="220" rx="90" ry="38"/><ellipse cx="200" cy="195" rx="60" ry="45"/><ellipse cx="110" cy="205" rx="45" ry="32"/></g>
+    <g class="cloud" fill="#fff" opacity=".75" style="animation-duration:85s;animation-delay:-40s"><ellipse cx="300" cy="360" rx="70" ry="28"/><ellipse cx="340" cy="342" rx="45" ry="34"/></g>
+    <path d="M0 820 Q250 700 520 800 T1000 760 V1000 H0Z" fill="var(--hill1)"/>
+    <path d="M0 900 Q300 800 600 890 T1000 870 V1000 H0Z" fill="var(--hill2)"/>
+    <g fill="#ff8fab"><circle cx="160" cy="900" r="9"/><circle cx="420" cy="930" r="9"/><circle cx="760" cy="910" r="9"/></g>
+    <g fill="#fff59d"><circle cx="160" cy="900" r="4"/><circle cx="420" cy="930" r="4"/><circle cx="760" cy="910" r="4"/></g>
+  </svg>
+  <div id="hud" aria-label="Estrellas ganadas"></div>
+  <div id="word" aria-live="polite"></div>
+  <div id="party"><span>¡Muy bien!</span></div>
+  <button id="mute" aria-label="Sonido"><svg width="26" height="26" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="#24406b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="start">
+    <button id="play" aria-label="Jugar"><svg width="45%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+<script>
+{
+const COLORS=[
+  {n:'Rojo',c:'#ff3b4e',d:'#c21f33'},{n:'Azul',c:'#3a86ff',d:'#1d5fd1'},
+  {n:'Amarillo',c:'#ffd23f',d:'#e0a800'},{n:'Verde',c:'#38c172',d:'#1f8f4e'},
+  {n:'Morado',c:'#9b5de5',d:'#6f3bb8'},{n:'Naranja',c:'#ff8c2b',d:'#d0620b'},
+  {n:'Rosa',c:'#ff7eb6',d:'#d9518d'}
+];
+const GOAL=10;const AGE4=/[?&]nivel=4/.test(location.search);let target=COLORS[0];
+function newTarget(){let t;do{t=COLORS[Math.floor(Math.random()*COLORS.length)]}while(t===target);target=t;drawHud()}
+const stage=document.getElementById('stage'),hud=document.getElementById('hud'),word=document.getElementById('word'),party=document.getElementById('party');
+let balloons=[],running=false,popped=0,muted=false,ctx=null,last=0,spawnT=0,wordT;
+
+function drawHud(){
+  hud.innerHTML=(AGE4?`<svg class="star" viewBox="0 0 100 140" style="width:42px;height:56px;margin-top:-10px"><ellipse cx="50" cy="50" rx="42" ry="48" fill="${target.c}" stroke="#fff" stroke-width="6"/><path d="M50 98 Q44 116 54 138" stroke="#fff" stroke-width="4" fill="none"/></svg>`:'')+Array.from({length:GOAL},(_,i)=>`<svg class="star ${i<popped?'on':''}" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<popped?'#ffd23f':'rgba(255,255,255,.55)'}" stroke="${i<popped?'#e0a800':'rgba(255,255,255,.8)'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('');
+}
+
+function balloonSVG(col,face){
+  const faces=[
+    '<circle cx="40" cy="44" r="4.5" fill="#222"/><circle cx="60" cy="44" r="4.5" fill="#222"/><path d="M38 58 Q50 70 62 58" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    '<path d="M35 45 Q40 39 45 45 M55 45 Q60 39 65 45" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="7" ry="8" fill="#222"/>',
+    '<circle cx="40" cy="44" r="4.5" fill="#222"/><path d="M55 44 h10" stroke="#222" stroke-width="4" stroke-linecap="round"/><path d="M40 58 Q50 66 60 58" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  ];
+  return `<div class="wob"><svg viewBox="0 0 100 170">
+    <path d="M50 118 Q42 135 54 150 T48 170" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/>
+    <ellipse cx="50" cy="55" rx="44" ry="52" fill="${col.c}"/>
+    <path d="M50 107 l-7 10 h14z" fill="${col.d}"/>
+    <ellipse cx="32" cy="30" rx="9" ry="15" fill="#fff" opacity=".45" transform="rotate(-25 32 30)"/>
+    <circle cx="30" cy="57" r="6" fill="#fff" opacity=".25"/><circle cx="70" cy="57" r="6" fill="#fff" opacity=".25"/>
+    ${faces[face]}
+  </svg></div>`;
+}
+
+function spawn(){
+  const W=stage.clientWidth,H=stage.clientHeight;
+  const size=Math.max(90,Math.min(W,H)*0.22);
+  const col=AGE4&&Math.random()<.4?target:COLORS[Math.floor(Math.random()*COLORS.length)];
+  const el=document.createElement('div');
+  el.className='b';el.style.width=size+'px';
+  el.innerHTML=balloonSVG(col,Math.floor(Math.random()*3));
+  const b={el,col,x:Math.random()*(W-size),y:H+20,v:(H/9+Math.random()*H/18)*(AGE4?1.3:1),size,phase:Math.random()*6};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();pop(b)});
+  stage.appendChild(el);balloons.push(b);
+}
+
+function loop(t){
+  if(!running)return;
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  spawnT-=dt;
+  if(spawnT<=0&&balloons.length<5){spawn();spawnT=1.3+Math.random()*0.8}
+  for(const b of balloons){
+    b.y-=b.v*dt;b.phase+=dt;
+    b.el.style.transform=`translate(${b.x+Math.sin(b.phase)*12}px,${b.y}px)`;
+  }
+  balloons=balloons.filter(b=>{if(b.y<-b.size*1.8){b.el.remove();return false}return true});
+  requestAnimationFrame(loop);
+}
+
+function popSound(){
+  if(muted||!ctx)return;
+  const n=ctx.createBufferSource(),buf=ctx.createBuffer(1,ctx.sampleRate*.15,ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+  n.buffer=buf;const g=ctx.createGain();g.gain.value=.6;n.connect(g).connect(ctx.destination);n.start();
+  const o=ctx.createOscillator(),og=ctx.createGain();o.type='sine';
+  o.frequency.setValueAtTime(700,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1400,ctx.currentTime+.12);
+  og.gain.setValueAtTime(.25,ctx.currentTime);og.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);
+  o.connect(og).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.2);
+}
+function tune(){
+  if(muted||!ctx)return;
+  [523,659,784,1047].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+i*.15;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.4);
+    o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+.4)});
+}
+function say(txt){
+  if(muted||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';u.rate=.85;u.pitch=1.3;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+
+function confetti(x,y,col){
+  for(let i=0;i<16;i++){
+    const p=document.createElement('div');p.className='bit';
+    p.style.background=i%3?col.c:COLORS[i%COLORS.length].c;
+    p.style.left=x+'px';p.style.top=y+'px';
+    if(i%2)p.style.borderRadius='50%';
+    stage.appendChild(p);
+    const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
+    p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>p.remove();
+  }
+}
+
+function pop(b){
+  if(!balloons.includes(b))return;
+  balloons=balloons.filter(x=>x!==b);
+  const r=b.el.getBoundingClientRect();
+  b.el.animate([{transform:b.el.style.transform+' scale(1)',opacity:1},{transform:b.el.style.transform+' scale(1.4)',opacity:0}],{duration:150}).onfinish=()=>b.el.remove();
+  confetti(r.left+r.width/2,r.top+r.width*.55,b.col);
+  popSound();
+  word.textContent='¡'+b.col.n+'!';word.style.color=b.col.c;
+  word.style.webkitTextStroke='3px #fff';
+  word.classList.add('show');clearTimeout(wordT);wordT=setTimeout(()=>word.classList.remove('show'),1100);
+  const lc=c=>c.n.toLowerCase();
+  if(AGE4){
+    if(b.col!==target){say('Ese es '+lc(b.col)+'. Busca el '+lc(target)+'.');return}
+    popped++;
+    if(popped>=GOAL){drawHud();celebrate();newTarget()}else{newTarget();say('¡Sí, '+lc(b.col)+'! Ahora busca el '+lc(target)+'.')}
+    return;
+  }
+  popped++;drawHud();
+  if(popped>=GOAL){celebrate()}else say(b.col.n);
+}
+
+function celebrate(){
+  say('¡Muy bien! ¡Lo lograste!');tune();
+  party.classList.add('show');
+  const W=stage.clientWidth,H=stage.clientHeight;
+  for(let k=0;k<6;k++)setTimeout(()=>confetti(Math.random()*W,Math.random()*H*.6,COLORS[k%COLORS.length]),k*180);
+  setTimeout(()=>{party.classList.remove('show');popped=0;drawHud()},3200);
+}
+
+document.getElementById('play').addEventListener('click',()=>{
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}
+  document.getElementById('start').remove();
+  if(AGE4){newTarget();say('Revienta solo los globos de color '+target.n.toLowerCase()+'. Mira arriba qué color buscar.')}else say('¡Revienta los globos!');
+  running=true;last=performance.now();spawnT=.3;requestAnimationFrame(loop);
+});
+document.getElementById('mute').addEventListener('click',()=>{
+  muted=!muted;document.getElementById('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');
+  if(muted&&'speechSynthesis' in window)speechSynthesis.cancel();
+});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+drawHud();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Huevos de dinosaurio</title>
+<meta name="claude:search" content="Juego infantil de dinosaurios para niños pequeños: tres huevos en nidos sobre un paisaje con volcán; al tocarlos varias veces se agrietan y nace un dinosaurio bebé que ruge y dice su nombre en español. Sin texto que leer, para tablets y teléfonos. Parecido a un juego de eclosionar huevos o mascotas virtuales para preescolar.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, tierno, sin texto que leer
+   IDEA: un valle prehistórico de cuento, con nidos al frente
+   PICTURE: el valle entero; volcán, palmeras y tres nidos grandes que son el juego
+   COLOUR and TYPE: cielo durazno, selva verde, volcán morado; Baloo 2 redondeada
+   LAYOUT: pantalla completa, nidos abajo al centro, estrellas arriba */
+:root{color-scheme:light dark;--sky1:light-dark(#ffb88c,#2b1d4f);--sky2:light-dark(#ffe7b3,#5a3a7a);--far:light-dark(#8e6bbf,#3d2a63);--hill:light-dark(#6fbf4a,#2e6b35);--ground:light-dark(#c98a4b,#6b4423)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script><style></style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:linear-gradient(var(--sky1),var(--sky2) 70%);overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.smoke{animation:puff 5s ease-out infinite;transform-origin:center}
+@keyframes puff{0%{transform:translateY(0) scale(.6);opacity:.8}100%{transform:translateY(-90px) scale(1.6);opacity:0}}
+.palm{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+@keyframes sway{50%{transform:rotate(3deg)}}
+#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.star{width:34px;height:34px}
+#word{position:absolute;left:0;right:0;top:16%;text-align:center;font-weight:800;font-size:clamp(40px,10vw,96px);line-height:1;color:#fff;-webkit-text-stroke:3px #4a2a10;paint-order:stroke fill;text-shadow:0 5px 0 rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1);z-index:6;padding:0 12px}
+#word.show{opacity:1;transform:scale(1)}
+#nests{position:absolute;left:0;right:0;bottom:max(6vh,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;gap:2vw;padding:0 3vw;z-index:3}
+.slot{width:min(30vw,34vh,300px);aspect-ratio:1;position:relative;cursor:pointer;border:0;background:none;padding:0}
+.slot:focus-visible{outline:5px solid #fff;outline-offset:4px;border-radius:20px}
+.slot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.egg{transform-box:fill-box;transform-origin:50% 100%}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:rotate(-9deg)}50%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.dino{transform-box:fill-box;transform-origin:50% 100%;animation:born .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes born{from{transform:translateY(30px) scale(.2)}to{transform:none}}
+.jump{animation:jump .55s ease-out}
+@keyframes jump{40%{transform:translateY(-28%) scaleY(1.05)}70%{transform:translateY(0) scaleY(.9)}}
+.dance{animation:dance .5s ease-in-out infinite alternate}
+@keyframes dance{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-16%) rotate(6deg)}}
+.blink{animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bit{position:absolute;width:14px;height:14px;border-radius:3px;pointer-events:none;z-index:7}
+#start{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:rgba(60,20,0,.25)}
+#play{width:min(58vw,260px);aspect-ratio:1;border-radius:50%;border:0;background:#38c172;box-shadow:0 12px 0 #1f8f4e,0 20px 40px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
+#play:active{transform:translateY(8px);box-shadow:0 4px 0 #1f8f4e}
+#play:focus-visible{outline:6px solid #fff;outline-offset:6px}
+@keyframes pulse{50%{scale:1.06}}
+#mute{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.7);z-index:9;cursor:pointer;display:grid;place-items:center}
+#mute:focus-visible{outline:4px solid #fff}
+</style>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="180" cy="200" r="70" fill="#fff3c4" opacity=".9"/>
+    <g fill="#fff" opacity=".6"><circle class="smoke" cx="700" cy="330" r="30"/><circle class="smoke" cx="715" cy="330" r="24" style="animation-delay:-2.5s"/></g>
+    <path d="M480 640 L650 360 Q700 335 750 360 L940 640Z" fill="var(--far)"/>
+    <path d="M650 360 Q700 335 750 360 L728 400 Q712 380 700 405 Q688 380 670 400Z" fill="#ff6b35"/>
+    <path d="M0 700 Q200 560 420 660 T1000 620 V1000 H0Z" fill="var(--hill)"/>
+    <g class="palm"><path d="M120 690 Q130 560 115 470" stroke="#8a5a2b" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <g fill="#2f9e44"><path d="M115 470 Q60 440 20 470 Q70 455 115 480Z"/><path d="M115 470 Q170 430 220 455 Q165 450 115 482Z"/><path d="M115 470 Q100 410 60 395 Q105 420 118 478Z"/><path d="M115 470 Q140 405 185 395 Q140 425 118 478Z"/></g></g>
+    <g class="palm" style="animation-delay:-2s"><path d="M880 680 Q870 580 890 510" stroke="#8a5a2b" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <g fill="#2f9e44"><path d="M890 510 Q840 485 805 510 Q850 495 890 520Z"/><path d="M890 510 Q940 480 985 500 Q935 495 890 522Z"/><path d="M890 510 Q905 460 945 450 Q905 475 893 518Z"/></g></g>
+    <path d="M0 780 Q500 730 1000 780 V1000 H0Z" fill="var(--ground)"/>
+    <g fill="#000" opacity=".08"><ellipse cx="300" cy="850" rx="40" ry="10"/><ellipse cx="760" cy="900" rx="55" ry="12"/></g>
+  </svg>
+  <div id="hud" aria-label="Estrellas ganadas"></div>
+  <div id="word" aria-live="polite"></div>
+  <div id="nests"></div>
+  <button id="mute" aria-label="Sonido"><svg width="26" height="26" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="#5a3a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="start">
+    <button id="play" aria-label="Jugar"><svg width="45%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+<script>
+{
+const PAL=[{c:'#38c172',d:'#1f8f4e',b:'#c9f2d6'},{c:'#ff8c2b',d:'#cf5f08',b:'#ffe0c2'},{c:'#9b5de5',d:'#6f3bb8',b:'#e6d6fb'},{c:'#3a86ff',d:'#1d5fd1',b:'#cfe1ff'},{c:'#ff7eb6',d:'#d9518d',b:'#ffd9ea'}];
+const EGGS=['#fff4d6','#e4f7ff','#f3e8ff','#e9ffe1'];
+const eye=(x,y)=>`<g class="blink" style="transform-box:fill-box;transform-origin:center"><circle cx="${x}" cy="${y}" r="7" fill="#fff"/><circle cx="${x+2}" cy="${y}" r="4" fill="#222"/><circle cx="${x+3.5}" cy="${y-1.5}" r="1.4" fill="#fff"/></g>`;
+const cheek=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#ff5d8f" opacity=".45"/>`;
+const leg=(x,y,p)=>`<rect x="${x}" y="${y}" width="12" height="20" rx="6" fill="${p.d}"/>`;
+const DINOS=[
+  {n:'Tiranosaurio',say:'¡Tiranosaurio! ¡Raaawr!',pitch:.8,draw:p=>`
+    <path d="M40 64 Q15 70 2 84 Q25 82 44 76Z" fill="${p.c}"/>
+    ${leg(46,74,p)}${leg(66,74,p)}
+    <ellipse cx="58" cy="64" rx="26" ry="22" fill="${p.c}"/><ellipse cx="62" cy="70" rx="15" ry="13" fill="${p.b}"/>
+    <ellipse cx="76" cy="44" rx="13" ry="16" fill="${p.c}"/>
+    <ellipse cx="90" cy="32" rx="24" ry="17" fill="${p.c}"/>
+    <path d="M80 60 q8 2 10 8" stroke="${p.d}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M92 40 Q102 46 112 38" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M97 42 l3 4 l3 -4" fill="#fff"/>
+    ${eye(92,26)}${cheek(104,34)}`},
+  {n:'Triceratops',say:'¡Triceratops!',pitch:1,draw:p=>`
+    <path d="M28 62 Q10 66 4 76 Q20 76 32 72Z" fill="${p.c}"/>
+    ${leg(30,74,p)}${leg(46,76,p)}${leg(64,76,p)}${leg(80,74,p)}
+    <ellipse cx="55" cy="62" rx="32" ry="21" fill="${p.c}"/>
+    <ellipse cx="82" cy="48" rx="15" ry="22" fill="${p.d}"/>
+    <g fill="${p.b}"><circle cx="76" cy="32" r="3"/><circle cx="86" cy="30" r="3"/><circle cx="72" cy="44" r="3"/></g>
+    <ellipse cx="96" cy="60" rx="18" ry="15" fill="${p.c}"/>
+    <path d="M92 47 L96 26 L101 47Z M102 50 L114 34 L108 52Z" fill="#fff6dc"/>
+    <path d="M110 60 L119 58 L111 66Z" fill="#fff6dc"/>
+    <path d="M100 68 Q106 72 112 67" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${eye(97,56)}${cheek(108,63)}`},
+  {n:'Braquiosaurio',say:'¡Braquiosaurio! ¡Cuello largo!',pitch:.9,draw:p=>`
+    <path d="M26 68 Q6 72 0 84 Q16 82 30 76Z" fill="${p.c}"/>
+    ${leg(30,74,p)}${leg(44,76,p)}${leg(60,76,p)}${leg(74,74,p)}
+    <ellipse cx="52" cy="66" rx="30" ry="18" fill="${p.c}"/><ellipse cx="54" cy="72" rx="16" ry="9" fill="${p.b}"/>
+    <path d="M68 58 Q80 40 84 12 L98 12 Q94 44 80 66Z" fill="${p.c}"/>
+    <ellipse cx="96" cy="10" rx="15" ry="10" fill="${p.c}"/>
+    <path d="M100 15 Q106 17 110 13" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    ${eye(97,6)}${cheek(106,12)}`},
+  {n:'Estegosaurio',say:'¡Estegosaurio!',pitch:1.1,draw:p=>`
+    <g fill="${p.d}"><path d="M30 50 L36 30 L44 46Z"/><path d="M42 44 L50 20 L58 42Z"/><path d="M56 42 L64 20 L72 44Z"/><path d="M70 46 L78 30 L84 50Z"/></g>
+    <path d="M26 64 Q8 64 2 56 Q6 72 30 72Z" fill="${p.c}"/>
+    <path d="M6 58 L0 50 M10 62 L4 54" stroke="#fff6dc" stroke-width="4" stroke-linecap="round"/>
+    ${leg(30,74,p)}${leg(46,76,p)}${leg(62,76,p)}${leg(76,74,p)}
+    <ellipse cx="56" cy="62" rx="32" ry="20" fill="${p.c}"/><ellipse cx="56" cy="70" rx="18" ry="9" fill="${p.b}"/>
+    <ellipse cx="96" cy="68" rx="15" ry="11" fill="${p.c}"/>
+    <path d="M100 74 Q105 77 110 73" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    ${eye(98,64)}${cheek(108,70)}`}
+];
+const stage=document.getElementById('stage'),nests=document.getElementById('nests'),hud=document.getElementById('hud'),word=document.getElementById('word');
+const GOAL=9;const AGE4=/[?&]nivel=4/.test(location.search);const WORDS=['cero','uno','dos','tres','cuatro','cinco'];let stars=0,muted=false,ctx=null,wordT,busy=false,slots=[];
+
+function drawHud(){hud.innerHTML=Array.from({length:GOAL},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.55)'}" stroke="${i<stars?'#e0a800':'rgba(255,255,255,.85)'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
+
+const nestSVG=`<ellipse cx="60" cy="104" rx="50" ry="12" fill="#7a4a1e"/><path d="M12 100 Q60 124 108 100 Q104 116 60 118 Q16 116 12 100Z" fill="#a86b32"/><path d="M18 102 l10 6 M34 108 l10 3 M62 110 l12 -2 M86 106 l12 -5" stroke="#6a3d14" stroke-width="3" stroke-linecap="round"/>`;
+const cracks=['','<path d="M38 70 l8 -6 l6 8 l7 -7" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linejoin="round"/>','<path d="M38 70 l8 -6 l6 8 l7 -7 l8 7 l8 -6" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M60 46 l-4 10 l6 4" stroke="#6b4a2a" stroke-width="3" fill="none"/>'];
+function eggSVG(s){return `<g class="egg"><path d="M60 22 C86 22 98 62 96 82 C94 102 80 110 60 110 C40 110 26 102 24 82 C22 62 34 22 60 22Z" fill="${s.egg}" stroke="#e7cfa3" stroke-width="2"/><g fill="${s.p.c}" opacity=".55"><circle cx="46" cy="50" r="6"/><circle cx="72" cy="42" r="4"/><circle cx="76" cy="76" r="7"/><circle cx="44" cy="88" r="5"/></g><ellipse cx="45" cy="44" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(-20 45 44)"/>${cracks[Math.min(2,Math.floor(s.taps*3/s.need))]||''}${AGE4?`<circle cx="60" cy="66" r="19" fill="#fff" opacity=".85"/><text x="60" y="79" text-anchor="middle" font-size="36" font-weight="800" fill="${s.p.d}" font-family="Baloo 2,system-ui,sans-serif">${s.need-s.taps}</text>`:''}</g>`}
+function dinoSVG(s){return `<g class="dz dino"><g transform="translate(0 6)">${s.d.draw(s.p)}</g></g><path d="M22 96 l10 -10 l8 8 l10 -10 l10 10 l10 -10 l10 10 l8 -8 l10 10 Q96 112 60 114 Q24 112 22 96Z" fill="${s.egg}" stroke="#e7cfa3" stroke-width="2"/>`}
+
+function render(i){const s=slots[i];s.el.innerHTML=`<svg viewBox="0 0 120 120">${nestSVG}${s.open?dinoSVG(s):eggSVG(s)}</svg>`}
+
+function newRound(){
+  nests.innerHTML='';const used=[...DINOS].sort(()=>Math.random()-.5);
+  slots=[0,1,2].map(i=>{const el=document.createElement('button');el.className='slot';el.setAttribute('aria-label','Huevo de dinosaurio');nests.appendChild(el);
+    const s={el,taps:0,need:AGE4?2+Math.floor(Math.random()*4):3,open:false,d:used[i],p:PAL[Math.floor(Math.random()*PAL.length)],egg:EGGS[Math.floor(Math.random()*EGGS.length)]};
+    el.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i)}});return s});
+  slots.forEach((_,i)=>render(i));
+}
+
+function tap(i){
+  if(busy)return;const s=slots[i];
+  if(!s.open){
+    s.taps++;
+    if(s.taps<s.need){render(i);const g=s.el.querySelector('.egg');g.classList.add('shake');knock();if(AGE4)sayNow(WORDS[s.need-s.taps]);return}
+    s.open=true;render(i);crackSound();confetti(s.el,s.p);
+    setTimeout(()=>{roar(s.d.pitch);show(s.d.n,s.p.c);say(s.d.say)},250);
+    s.el.setAttribute('aria-label',s.d.n);
+    stars=Math.min(GOAL,stars+1);drawHud();
+    if(slots.every(x=>x.open))setTimeout(finish,2200);
+  }else{
+    const g=s.el.querySelector('.dz');if(g){g.classList.remove('dino','jump');void g.getBoundingClientRect();g.classList.add('jump')}
+    roar(s.d.pitch);show(s.d.n,s.p.c);say(s.d.say);
+  }
+}
+
+function finish(){
+  busy=true;
+  setTimeout(()=>{busy=false;newRound()},3200);
+  slots.forEach(s=>{const g=s.el.querySelector('.dz');if(g){g.classList.remove('dino','jump');g.classList.add('dance')}});
+  if(stars>=GOAL){show('¡Muy bien!','#ffd23f');say('¡Muy bien! ¡Encontraste todos los dinosaurios!');tune();
+    for(let k=0;k<8;k++)setTimeout(()=>confetti(slots[k%3].el,PAL[k%PAL.length]),k*150);
+    setTimeout(()=>{stars=0;drawHud()},3000)}
+  else{show('¡A bailar!','#fff');tune()}
+}
+
+function show(t,c){word.textContent=t;word.style.color=c;word.classList.add('show');clearTimeout(wordT);wordT=setTimeout(()=>word.classList.remove('show'),1500)}
+
+function confetti(el,p){
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;
+  for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bit';b.style.background=i%2?p.c:'#fff4d6';b.style.left=x+'px';b.style.top=y+'px';if(i%3==0)b.style.borderRadius='50%';stage.appendChild(b);
+    const a=-Math.PI*Math.random(),d=70+Math.random()*100;
+    b.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+80}px) rotate(${Math.random()*500}deg)`,opacity:0}],{duration:900+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>b.remove()}
+}
+
+function noise(dur,vol,freq){const buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const n=ctx.createBufferSource();n.buffer=buf;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=ctx.createGain();g.gain.value=vol;n.connect(f).connect(g).connect(ctx.destination);n.start()}
+function knock(){if(muted||!ctx)return;noise(.08,1.2,900)}
+function crackSound(){if(muted||!ctx)return;noise(.25,1.4,1800);setTimeout(()=>noise(.15,1,2600),90)}
+function roar(p){
+  if(muted||!ctx)return;const t=ctx.currentTime;
+  const o=ctx.createOscillator(),o2=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+  o.type='sawtooth';o2.type='square';
+  o.frequency.setValueAtTime(260*p,t);o.frequency.linearRampToValueAtTime(340*p,t+.15);o.frequency.exponentialRampToValueAtTime(130*p,t+.7);
+  o2.frequency.setValueAtTime(131*p,t);o2.frequency.exponentialRampToValueAtTime(70*p,t+.7);
+  lfo.frequency.value=28;lg.gain.value=25;lfo.connect(lg).connect(o.frequency);
+  f.type='lowpass';f.frequency.setValueAtTime(1600,t);f.frequency.exponentialRampToValueAtTime(400,t+.7);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+.75);
+  o.connect(f);o2.connect(f);f.connect(g).connect(ctx.destination);
+  [o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+.8)});
+}
+function tune(){if(muted||!ctx)return;[392,494,587,784,587,784].forEach((fq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+i*.14;o.type='triangle';o.frequency.value=fq;g.gain.setValueAtTime(.22,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+.3)})}
+function sayNow(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=1;u.pitch=1.2;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function say(txt){if(muted||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';u.rate=.85;u.pitch=1.2;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;
+    setTimeout(()=>speechSynthesis.speak(u),500)}catch(e){}}
+
+document.getElementById('play').addEventListener('click',()=>{
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}
+  document.getElementById('start').remove();say(AGE4?'Cada huevo tiene un número. Tócalo esas veces para que nazca el dinosaurio.':'¡Toca los huevos para que nazcan los dinosaurios!');
+});
+document.getElementById('mute').addEventListener('click',()=>{muted=!muted;document.getElementById('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+drawHud();newRound();
+}
+</script>
+</body>
+</html>
