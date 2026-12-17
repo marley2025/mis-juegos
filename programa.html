@@ -90,6 +90,17 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:5px solid #ff8c2
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:rgba(20,60,20,.3)}
 #play{width:min(58vw,240px);aspect-ratio:1;border-radius:50%;border:0;background:#ff8c2b;box-shadow:0 12px 0 #c75f08,0 20px 40px rgba(0,0,0,.25);display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{scale:1.06}}
+/* Phone held sideways: board on the left, program and arrows on the right */
+@media (orientation:landscape) and (max-height:540px){
+  #stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto auto 1fr;gap:10px 16px;justify-content:center;align-items:center;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  #top{grid-column:1/-1;max-width:none}
+  #board{grid-column:1;grid-row:2/6;width:min(calc((100dvh - 96px)*1.25),55vw)}
+  #prog{grid-column:2;grid-row:3;width:100%}
+  #ctrl{grid-column:2;grid-row:4;width:100%}
+  .arr{width:clamp(46px,7vw,72px)}
+  .tool{width:clamp(42px,6vw,60px)}
+  #go{height:clamp(46px,7vw,72px);font-size:clamp(20px,3.4vw,30px)}
+}
 </style>
   <div id="prog" aria-label="Programa"></div>
   <div id="ctrl">

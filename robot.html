@@ -120,6 +120,20 @@ button[disabled]{opacity:.5}
 #play{width:min(58vw,240px);aspect-ratio:1;border-radius:50%;border:0;background:#ff8c2b;box-shadow:0 12px 0 #c75f08,0 20px 40px rgba(0,0,0,.25);display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{scale:1.06}}
 @media(max-height:620px){.chip{width:40px;height:40px}.strip{min-height:52px}#robot{max-height:200px}}
+/* Phone held sideways: robot on the left, strips and dance cards on the right */
+@media (orientation:landscape) and (max-height:540px){
+  #stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto 1fr auto auto auto auto 1fr;gap:8px 16px;align-items:center;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  #top{grid-column:1/-1;max-width:none}
+  #show{grid-column:1;grid-row:2/8;align-self:stretch;min-height:0;max-width:none}
+  #robot{max-height:none}
+  #model{grid-column:2;grid-row:3}
+  #prog{grid-column:2;grid-row:4}
+  #acts{grid-column:2;grid-row:5}
+  #bar{grid-column:2;grid-row:6}
+  .act{width:clamp(44px,6.5vw,64px);border-radius:16px}
+  .tool{width:clamp(42px,6vw,56px)}
+  #go{height:clamp(44px,6.5vw,60px);font-size:clamp(20px,3.2vw,28px)}
+}
 </style>
   <div id="model" class="strip" aria-label="Baile del robot"><button class="lab" id="replay" aria-label="Ver el baile otra vez"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#fff" stroke="#3a86ff" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#3a86ff"/></svg></button><div id="modelChips" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div id="prog" class="strip" aria-label="Tu baile"></div>
