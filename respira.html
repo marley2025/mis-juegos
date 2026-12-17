@@ -43,6 +43,10 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,6vmin,48px);text-align:center;l
 #ballWrap{position:relative;width:min(70vmin,50vh,460px);aspect-ratio:1;display:grid;place-items:center}
 #ring{position:absolute;inset:0;border-radius:50%;border:4px dashed color-mix(in srgb,var(--tone) 60%,transparent)}
 #ball{width:100%;height:auto;transform:scale(.45);transform-origin:50% 55%;overflow:visible}
+#ballWrap{touch-action:none;cursor:pointer}
+#hand{position:absolute;left:50%;top:52%;width:22%;translate:-30% 0;pointer-events:none;transition:opacity .4s;animation:press 1.6s ease-in-out infinite}
+#hand.off{opacity:0}
+@keyframes press{50%{scale:.88;translate:-30% 6%}}
 #cue{font-size:clamp(34px,8vmin,64px);font-weight:700;min-height:1.2em}
 #dots{display:flex;gap:10px}
 #dots i{width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent)}
@@ -54,7 +58,7 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,6vmin,48px);text-align:center;l
   <button id="mute" aria-label="Sonido"><svg width="24" height="24" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="vPick" class="view on"><h1 id="ask">¿Cómo te sientes?</h1><div id="faces"></div></div>
   <div id="vTalk" class="view"><svg id="bigFace" viewBox="0 0 100 100"></svg><div id="msg"></div><div id="row"><button class="btn" id="goBreath"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7" fill="#fff"/><path d="M12 17 q-1 3 1 5" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Respirar con el globo</button><button class="btn soft" id="back1">Volver</button></div></div>
-  <div id="vBreath" class="view"><div id="cue">Inhala</div><div id="ballWrap"><div id="ring"></div><svg id="ball" viewBox="0 0 200 240"></svg></div><div id="dots"></div><button class="btn soft" id="stop">Terminar</button></div>
+  <div id="vBreath" class="view"><div id="cue">Inhala</div><div id="ballWrap" aria-label="Globo: deja tu dedo para inflarlo"><div id="ring"></div><svg id="ball" viewBox="0 0 200 240"></svg><svg id="hand" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="9" fill="#fff" opacity=".6"/><path d="M20 12 v18 l-5 -4 q-4 -2 -5 2 l9 12 q2 3 6 3 h7 q6 0 7 -6 l1 -9 q0 -4 -4 -4 h-12 v-12 q0 -4 -4 -4 q-4 0 0 4Z" fill="#fff" stroke="#3b2f26" stroke-width="2.4" stroke-linejoin="round"/></svg></div><div id="dots"></div><button class="btn soft" id="stop">Terminar</button></div>
   <div id="start"><button id="play" aria-label="Empezar"><svg width="44%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg></button></div>
 </div>
 <script>
@@ -84,22 +88,37 @@ $('goBreath').addEventListener('click',breathe);
 $('stop').addEventListener('click',()=>finish(true));
 $('ball').innerHTML=`<path d="M100 196 q-8 20 6 44" stroke="currentColor" stroke-width="2.5" fill="none" opacity=".5"/><ellipse id="bl" cx="100" cy="100" rx="90" ry="98" style="fill:var(--tone)"/><path d="M100 196 l-9 12 h18z" style="fill:var(--tone)"/><ellipse cx="66" cy="56" rx="18" ry="30" fill="#fff" opacity=".35" transform="rotate(-25 66 56)"/><circle cx="78" cy="96" r="5" fill="#3b2f26"/><circle cx="122" cy="96" r="5" fill="#3b2f26"/><path d="M86 118 Q100 128 114 118" stroke="#3b2f26" stroke-width="4" fill="none" stroke-linecap="round"/>`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const CYC=5,IN=4000,HOLD=1200,OUT=5000;
-async function breathe(){
-  const id=++run;view('vBreath');$('dots').innerHTML='<i></i>'.repeat(CYC);const ball=$('ball');
-  say('Pon una mano en tu pancita. Vamos a inflar el globo juntas.');await sleep(3800);if(id!==run)return;
-  for(let c=0;c<CYC;c++){
-    $('cue').textContent='Inhala';say(c===0?'Inhala por la nariz… despacito':'Inhala');padTo(.09,IN);
-    ball.animate([{transform:'scale(.45)'},{transform:'scale(1)'}],{duration:IN,easing:'ease-in-out',fill:'forwards'});
-    await sleep(IN);if(id!==run)return;
-    $('cue').textContent='…';await sleep(HOLD);if(id!==run)return;
-    $('cue').textContent='Exhala';say(c===0?'Ahora saca el aire por la boca, como si soplaras una vela':'Exhala');padTo(.015,OUT);
-    ball.animate([{transform:'scale(1)'},{transform:'scale(.45)'}],{duration:OUT,easing:'ease-in-out',fill:'forwards'});
-    await sleep(OUT);if(id!==run)return;$('dots').children[c].classList.add('on');
-  }
-  finish(false);
+const CYC=5,IN=4000,OUT=5000;
+// The balloon follows the finger: holding it inflates (inhale), letting go deflates slowly (exhale).
+function breathe(){
+  const id=++run;view('vBreath');$('dots').innerHTML='<i></i>'.repeat(CYC);
+  const ball=$('ball'),wrap=$('ballWrap'),hand=$('hand');
+  let level=0,peak=0,count=0,holding=false,full=false,last=performance.now(),idle=0,reminded=false,first=true;
+  const setCue=t=>{if($('cue').textContent!==t)$('cue').textContent=t};
+  setCue('Toca el globo');hand.classList.remove('off');
+  say('Pon una mano en tu pancita. Con la otra, deja tu dedo en el globo para inflarlo mientras respiras.');
+  const down=e=>{if(id!==run)return;e.preventDefault();try{wrap.setPointerCapture(e.pointerId)}catch(_){}holding=true;full=false;idle=0;reminded=false;hand.classList.add('off');
+    setCue('Inhala');say(first?'Inhala por la nariz… despacito':'Inhala');padTo(.09,(1-level)*IN)};
+  const up=()=>{if(id!==run||!holding)return;holding=false;setCue('Exhala');
+    say(first?'Ahora suelta el aire por la boca, como si soplaras una vela':'Exhala');first=false;padTo(.015,level*OUT)};
+  wrap.onpointerdown=down;wrap.onpointerup=up;wrap.onpointercancel=up;
+  (function tick(now){
+    if(id!==run){wrap.onpointerdown=wrap.onpointerup=wrap.onpointercancel=null;return}
+    const dt=now-last;last=now;
+    if(holding){level=Math.min(1,level+dt/IN);if(level>=1&&!full){full=true;setCue('Suelta…');soft(523)}}
+    else level=Math.max(0,level-dt/OUT);
+    peak=Math.max(peak,level);
+    ball.style.transform=`scale(${.45+.55*level})`;
+    if(!holding&&level===0){
+      if(peak>=.8){$('dots').children[count].classList.add('on');count++;soft(440);
+        if(count>=CYC){finish(false);return}}
+      if(peak>0){setCue('Toca el globo');hand.classList.remove('off')}
+      peak=0;idle+=dt;if(idle>7000&&!reminded){reminded=true;say('Deja tu dedo en el globo para inflarlo.')}
+    }
+    requestAnimationFrame(tick);
+  })(last);
 }
-function finish(early){run++;stopPad();after=true;$('ball').getAnimations().forEach(a=>a.cancel());view('vPick');$('ask').textContent='¿Cómo te sientes ahora?';
+function finish(early){run++;stopPad();after=true;$('ball').style.transform='';view('vPick');$('ask').textContent='¿Cómo te sientes ahora?';
   say(early?'Está bien. Puedes respirar cuando quieras. ¿Cómo te sientes ahora?':'Lo hiciste muy despacito. Tu cuerpo te lo agradece. ¿Cómo te sientes ahora?')}
 let pad=null;
 function padTo(v,ms){if(muted||!ctx)return;if(!pad){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o1.type='sine';o2.type='sine';o1.frequency.value=196;o2.frequency.value=294;f.type='lowpass';f.frequency.value=800;g.gain.value=.001;o1.connect(f);o2.connect(f);f.connect(g).connect(ctx.destination);o1.start();o2.start();pad={o1,o2,g}}

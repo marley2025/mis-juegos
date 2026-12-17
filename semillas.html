@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Separa las semillas</title>
+<meta name="claude:search" content="Juego de clasificación para preescolar, estilo Montessori: semillas revueltas (frijol, maíz, pepita de calabaza y haba) sobre una manta; la niña arrastra cada semilla con el dedo hasta su jícara y la voz cuenta cuántas lleva. Sin puntos ni sonidos de error. Con voz en español.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script>
+<style>
+/* VOICE: sereno, de taller; descubrir, no competir
+   IDEA: la charola Montessori de clasificar: semillas revueltas en una manta y jícaras para cada una
+   PICTURE: manta bordada con semillas sueltas; abajo, jícaras con el dibujo de su semilla
+   COLOUR and TYPE: tejido de palma, manta cruda, barro, semillas de colores naturales; Fredoka
+   LAYOUT: sonido arriba, manta al centro, jícaras abajo */
+:root{color-scheme:light dark;--mat1:light-dark(#e7cf9d,#4a3b26);--mat2:light-dark(#dcbf86,#3f321f);--ink:light-dark(#3b2f26,#f4ecdf);--panel:light-dark(rgba(255,250,240,.85),rgba(255,255,255,.1));--terra:#c8643e;--s:clamp(50px,min(14vw,10vh),70px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:4px solid var(--terra);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:repeating-linear-gradient(45deg,var(--mat1) 0 14px,var(--mat2) 14px 28px),var(--mat1);display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(0,0,0,.04) 14px 28px);pointer-events:none}
+#top{position:relative;width:100%;max-width:900px;display:flex;justify-content:flex-end}
+.emb #top{padding-left:62px}
+.corner{width:50px;height:50px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center}
+#pile{position:relative;flex:1;min-height:0;width:100%;max-width:900px;border-radius:28px;background:radial-gradient(ellipse at 40% 30%,#fbf5e6,#efe0c0);box-shadow:0 10px 24px rgba(59,47,38,.22)}
+#pile::before{content:"";position:absolute;inset:10px;border:3px dashed rgba(200,100,62,.35);border-radius:20px;pointer-events:none}
+.seed{position:absolute;width:var(--s);height:var(--s);translate:-50% -50%;rotate:var(--r,0deg);border:0;background:none;padding:0;touch-action:none;animation:pour .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+@keyframes pour{from{scale:.2;opacity:0}}
+.seed svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px rgba(59,47,38,.3))}
+.seed.sel{animation:hop .7s ease-in-out infinite}
+@keyframes hop{50%{translate:-50% -68%}}
+.seed.lifted{position:fixed;z-index:20;translate:-50% -100%;scale:1.4;rotate:0deg;animation:none;pointer-events:none}
+.seed.lifted svg{filter:drop-shadow(0 12px 8px rgba(59,47,38,.3))}
+#bowls{position:relative;display:flex;gap:clamp(8px,3vw,28px);justify-content:center;width:100%;max-width:900px}
+.bowl{position:relative;border:0;background:none;padding:0;width:min(calc((100vw - 40px)/var(--n) - 12px),190px,calc(24vh*1.5));aspect-ratio:120/80;transition:transform .2s}
+.bowl svg.jic{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bowl .in{position:absolute;left:10%;right:10%;top:6%;height:30%}
+.bowl .in .seed{width:calc(var(--s)*.55);height:calc(var(--s)*.55);pointer-events:none;animation:none}
+.bowl.hover{transform:translateY(-6px) scale(1.06)}
+.bowl.hover svg.jic{filter:drop-shadow(0 0 12px rgba(255,250,220,.95))}
+.bowl.no{animation:no .5s}
+@keyframes no{25%{rotate:-4deg}75%{rotate:4deg}}
+#again{position:fixed;inset:0;display:none;place-items:center;z-index:15;background:rgba(59,47,38,.15)}
+#again.on{display:grid}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:rgba(59,47,38,.25)}
+#play,#mix{width:min(56vw,230px);aspect-ratio:1;border-radius:50%;border:0;background:var(--terra);box-shadow:0 10px 0 #9a4a2c;display:grid;place-items:center;animation:breathe 2.4s ease-in-out infinite}
+#mix{width:min(40vw,170px)}
+@keyframes breathe{50%{scale:1.05}}
+</style>
+<div id="stage">
+  <div id="top">
+    <button id="mute" class="corner" aria-label="Sonido"><svg width="24" height="24" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="pile" aria-label="Semillas revueltas"></div>
+  <div id="bowls"></div>
+</div>
+<div id="again"><button id="mix" aria-label="Revolver otra vez"><svg width="50%" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="start"><button id="play" aria-label="Empezar"><svg width="44%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg></button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const AGE4=/[?&]nivel=4/.test(location.search);
+const KINDS={
+  frijol:{one:'el frijol',all:'los frijoles',name:'Frijol',svg:'<path d="M-13 -2 C-10 -12 6 -12 12 -5 C16 0 12 9 4 8 C0 7.5 -2 5 -5 7 C-11 10 -15 4 -13 -2Z" fill="#3a2a2e"/><path d="M-2 -6 q4 -2 7 0" stroke="#f4ecdf" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="-6" cy="-3" rx="3" ry="1.6" fill="#fff" opacity=".25"/>'},
+  maiz:{one:'el maíz',all:'los granos de maíz',name:'Maíz',svg:'<path d="M-10 -11 Q0 -15 10 -11 Q13 -2 6 10 Q0 15 -6 10 Q-13 -2 -10 -11Z" fill="#f3c242"/><path d="M-5 -8 Q0 -10 5 -8 Q6 -2 0 2 Q-6 -2 -5 -8Z" fill="#fbe39a"/><path d="M-3 9 Q0 12 3 9" stroke="#d99a2b" stroke-width="1.5" fill="none"/>'},
+  pepita:{one:'la pepita',all:'las pepitas',name:'Pepita de calabaza',svg:'<path d="M0 -15 C10 -12 12 4 0 15 C-12 4 -10 -12 0 -15Z" fill="#efe3c2" stroke="#c2ab78" stroke-width="2"/><path d="M0 -10 C6 -7 6 4 0 10 C-6 4 -6 -7 0 -10Z" fill="#faf3dd"/>'},
+  haba:{one:'el haba',all:'las habas',name:'Haba',svg:'<ellipse rx="13" ry="10" fill="#a9bf6e" stroke="#7f9a48" stroke-width="1.6"/><path d="M-5 -9 q5 -3 10 0" stroke="#4d5b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="-4" cy="2" rx="4" ry="2.2" fill="#fff" opacity=".25"/>'}
+};
+const TYPES=AGE4?['frijol','maiz','pepita','haba']:['frijol','maiz','pepita'];
+const PER=AGE4?4:3;
+const WORDS=['cero','uno','dos','tres','cuatro','cinco'];
+const seedSVG=k=>`<svg viewBox="-18 -18 36 36">${KINDS[k].svg}</svg>`;
+const pile=$('pile'),bowls=$('bowls');
+let muted=false,ctx=null,sel=null,drag=null;
+
+bowls.style.setProperty('--n',TYPES.length);
+bowls.innerHTML=TYPES.map(k=>`<button class="bowl" data-k="${k}" aria-label="Jícara de ${KINDS[k].all.replace(/^(los|las) /,'')}"><svg class="jic" viewBox="0 0 120 80">
+  <ellipse cx="60" cy="22" rx="56" ry="17" fill="#6b4226"/><ellipse cx="60" cy="25" rx="48" ry="12" fill="#4a2e1c"/>
+  <path d="M4 22 Q6 74 60 76 Q114 74 116 22 A56 17 0 0 1 4 22Z" fill="#b07b4f"/>
+  <path d="M12 42 Q60 58 108 42" stroke="#8a5a36" stroke-width="3" fill="none" opacity=".45"/>
+  <ellipse cx="60" cy="22" rx="56" ry="17" fill="none" stroke="#8a5a36" stroke-width="3"/>
+  <circle cx="60" cy="56" r="14" fill="#f7ecd5" stroke="#8a5a36" stroke-width="2"/><g transform="translate(60 56) scale(.62)">${KINDS[k].svg}</g>
+</svg><div class="in"></div></button>`).join('');
+
+// Scatter the seeds over the cloth without piling them on top of each other.
+function scatter(){
+  pile.querySelectorAll('.seed').forEach(s=>s.remove());
+  const r=pile.getBoundingClientRect(),s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||56;
+  const kinds=TYPES.flatMap(k=>Array(PER).fill(k)).sort(()=>Math.random()-.5),pts=[];
+  const pad=s*.75,w=Math.max(r.width-2*pad,1),h=Math.max(r.height-2*pad,1);
+  kinds.forEach((k,i)=>{
+    let best=null,bestD=-1;
+    for(let t=0;t<80;t++){const p=[pad+Math.random()*w,pad+Math.random()*h],d=Math.min(Infinity,...pts.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));if(d>bestD){best=p;bestD=d}if(d>s*1.2)break}
+    pts.push(best);
+    const el=document.createElement('button');el.className='seed';el.dataset.k=k;el.setAttribute('aria-label',KINDS[k].name);
+    el.dataset.px=best[0]/r.width*100;el.dataset.py=best[1]/r.height*100;
+    el.style.left=el.dataset.px+'%';el.style.top=el.dataset.py+'%';el.style.setProperty('--r',(Math.random()*80-40)+'deg');el.style.setProperty('--d',(i*.04)+'s');
+    el.innerHTML=seedSVG(k);pile.appendChild(el);
+  });
+}
+
+// Finger drag: lift the seed, carry it above the finger, let it go over a jícara.
+pile.addEventListener('pointerdown',e=>{const s=e.target.closest('.seed');if(!s||s.classList.contains('moving'))return;drag={s,id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false,over:null}});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<8)return;drag.moved=true;unselect();lift(drag.s);sayNow(KINDS[drag.s.dataset.k].name);tone(520,0,.08)}
+  const s=drag.s;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+  const hit=document.elementFromPoint(e.clientX,e.clientY-s.offsetHeight*.5),b=hit&&hit.closest('.bowl');
+  if(b!==drag.over){drag.over&&drag.over.classList.remove('hover');b&&(b.classList.add('hover'),tone(440,0,.06,'sine',.06));drag.over=b}
+});
+window.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(!d.moved){select(d.s);return}
+  d.over&&d.over.classList.remove('hover');letGo(d.s,d.over)});
+window.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(d.moved){d.over&&d.over.classList.remove('hover');letGo(d.s,null)}});
+
+function lift(s){const r=s.getBoundingClientRect();s.classList.add('lifted');document.body.appendChild(s);s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height)+'px'}
+function letGo(s,bowl){
+  if(bowl&&bowl.dataset.k===s.dataset.k){toBowl(s,bowl);return}
+  if(bowl){const k=bowl.dataset.k,m=KINDS[s.dataset.k];bowl.classList.remove('no');void bowl.offsetWidth;bowl.classList.add('no');
+    say(`Esa jícara es para ${KINDS[k].all}. ¿Dónde va ${m.one}?`)}
+  goHome(s);
+}
+function fly(s,x,y,scale){
+  return s.animate([{left:s.style.left,top:s.style.top,scale:1.4},{left:x+'px',top:y+'px',scale:1.4*scale}],{duration:350,easing:'ease-in-out'}).finished}
+async function goHome(s){
+  const r=pile.getBoundingClientRect(),x=r.left+s.dataset.px/100*r.width,y=r.top+s.dataset.py/100*r.height+s.offsetHeight*.5;
+  s.classList.add('moving');await fly(s,x,y,.72);
+  s.classList.remove('lifted','moving');s.style.left=s.dataset.px+'%';s.style.top=s.dataset.py+'%';s.style.setProperty('--d','0s');s.style.animation='none';pile.appendChild(s);
+}
+async function toBowl(s,bowl){
+  const inn=bowl.querySelector('.in'),r=inn.getBoundingClientRect(),a=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*.8;
+  const px=50+Math.cos(a)*rad*42,py=50+Math.sin(a)*rad*38;
+  s.classList.add('moving');await fly(s,r.left+px/100*r.width,r.top+py/100*r.height+s.offsetHeight*.4,.45);
+  s.classList.remove('lifted','moving');s.style.left=px+'%';s.style.top=py+'%';inn.appendChild(s);
+  const n=inn.children.length;sayNow(WORDS[n]||String(n));tone(523+n*90,0,.18);
+  if(!pile.querySelector('.seed'))setTimeout(finish,700);
+}
+
+// Tap fallback: tap a seed, then tap its jícara.
+function select(s){if(sel===s){unselect();return}unselect();sel=s;s.classList.add('sel');sayNow(KINDS[s.dataset.k].name);tone(600,0,.1)}
+function unselect(){if(sel){sel.classList.remove('sel');sel=null}}
+bowls.addEventListener('click',e=>{
+  const b=e.target.closest('.bowl');if(!b)return;
+  if(!sel){say(`Aquí van ${KINDS[b.dataset.k].all}.`);return}
+  const s=sel;unselect();lift(s);letGo(s,b);
+});
+
+function finish(){chime();say('¡Cada semilla está en su jícara! ¿Las revolvemos otra vez?');$('again').classList.add('on')}
+$('mix').addEventListener('click',()=>{$('again').classList.remove('on');bowls.querySelectorAll('.in').forEach(i=>i.innerHTML='');scatter();tone(392,0,.2);say('¡A revolver! Lleva cada semilla a su jícara.')});
+
+function tone(f,t0,dur,type='triangle',vol=.15){if(muted||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+dur)}
+function chime(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.6,'sine',.09))}
+function voice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang&&v.lang.startsWith('es'))}
+function say(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.82;u.pitch=1.1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function sayNow(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('mute').addEventListener('click',()=>{muted=!muted;$('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()});
+$('play').addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}$('start').remove();
+  say('¡Se revolvieron las semillas! Toma cada una con el dedo y llévala a su jícara.')});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+scatter();
+}
+</script>
+</body>
+</html>
