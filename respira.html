@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Respira conmigo</title>
+<meta name="claude:search" content="Actividad de autorregulación emocional para preescolar, basada en Disciplina Positiva: la niña elige cómo se siente (feliz, triste, enojada o con miedo), una voz valida la emoción y luego respira despacio con un globo que se infla y se desinfla. Tranquila, sin puntos, en español.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script>
+<style>
+/* VOICE: suave, cálido, nada que ganar; nombrar y acompañar la emoción
+   IDEA: un rincón de la calma con cojines y una luz tenue
+   PICTURE: cuatro caritas grandes; luego un globo enorme que respira
+   COLOUR and TYPE: fondos pastel que cambian despacio según la emoción; Fredoka
+   LAYOUT: una sola cosa en pantalla a la vez, centrada */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe8,#22253a);--ink:light-dark(#3b2f26,#f4ecdf);--panel:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));--tone:#e9b949}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:4px solid #8c6a9e;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.card,.face{animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tone) 28%,var(--bg)),var(--bg) 70%);transition:background 1.5s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));gap:3vh}
+#mute{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:50px;height:50px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center;z-index:3}
+h1{margin:0;font-weight:600;font-size:clamp(28px,6vmin,48px);text-align:center;line-height:1.1}
+.view{display:none;flex-direction:column;align-items:center;gap:3vh;width:100%}
+.view.on{display:flex}
+#faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3vmin;width:min(100%,820px)}
+@media (max-aspect-ratio:3/4){#faces{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,420px)}}
+.card{border:0;border-radius:32px;background:var(--panel);padding:8% 6% 6%;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:600;font-size:clamp(18px,3.4vmin,26px);box-shadow:0 6px 0 rgba(59,47,38,.1);transition:transform .25s}
+.card:active{transform:scale(.96)}
+.card svg{width:100%;height:auto}
+.face{animation:sway 4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sway{50%{transform:rotate(3deg)}}
+#msg{max-width:640px;text-align:center;font-size:clamp(22px,4.6vmin,34px);line-height:1.3;font-weight:500}
+#bigFace{width:min(40vmin,240px)}
+.btn{border:0;border-radius:999px;height:72px;padding:0 30px;font-weight:600;font-size:clamp(20px,4vmin,26px);background:#8c6a9e;color:#fff;box-shadow:0 6px 0 #6b4f7d;display:flex;align-items:center;gap:10px}
+.btn.soft{background:var(--panel);color:var(--ink);box-shadow:0 6px 0 rgba(59,47,38,.12)}
+#row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#ballWrap{position:relative;width:min(70vmin,50vh,460px);aspect-ratio:1;display:grid;place-items:center}
+#ring{position:absolute;inset:0;border-radius:50%;border:4px dashed color-mix(in srgb,var(--tone) 60%,transparent)}
+#ball{width:100%;height:auto;transform:scale(.45);transform-origin:50% 55%;overflow:visible}
+#cue{font-size:clamp(34px,8vmin,64px);font-weight:700;min-height:1.2em}
+#dots{display:flex;gap:10px}
+#dots i{width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#dots i.on{background:var(--tone)}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:rgba(59,47,38,.2)}
+#play{width:min(56vw,230px);aspect-ratio:1;border-radius:50%;border:0;background:#8c6a9e;box-shadow:0 10px 0 #6b4f7d;display:grid;place-items:center}
+</style>
+<div id="stage">
+  <button id="mute" aria-label="Sonido"><svg width="24" height="24" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="vPick" class="view on"><h1 id="ask">¿Cómo te sientes?</h1><div id="faces"></div></div>
+  <div id="vTalk" class="view"><svg id="bigFace" viewBox="0 0 100 100"></svg><div id="msg"></div><div id="row"><button class="btn" id="goBreath"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7" fill="#fff"/><path d="M12 17 q-1 3 1 5" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Respirar con el globo</button><button class="btn soft" id="back1">Volver</button></div></div>
+  <div id="vBreath" class="view"><div id="cue">Inhala</div><div id="ballWrap"><div id="ring"></div><svg id="ball" viewBox="0 0 200 240"></svg></div><div id="dots"></div><button class="btn soft" id="stop">Terminar</button></div>
+  <div id="start"><button id="play" aria-label="Empezar"><svg width="44%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg></button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const eyes=`<circle cx="36" cy="44" r="5" fill="#3b2f26"/><circle cx="64" cy="44" r="5" fill="#3b2f26"/>`;
+const F={
+  feliz:{n:'Feliz',c:'#e9b949',svg:`${eyes}<path d="M32 60 Q50 78 68 60" stroke="#3b2f26" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="58" r="6" fill="#ff8fab" opacity=".5"/><circle cx="72" cy="58" r="6" fill="#ff8fab" opacity=".5"/>`,
+    msg:'¡Qué bonito que te sientes feliz! Respirar despacio también se siente rico. ¿Respiramos juntas?'},
+  triste:{n:'Triste',c:'#7fa7c9',svg:`${eyes}<path d="M34 68 Q50 56 66 68" stroke="#3b2f26" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 52 q-3 8 0 10 q3 -2 0 -10Z" fill="#7fc3e6"/><path d="M28 34 l14 4 M72 34 l-14 4" stroke="#3b2f26" stroke-width="4" stroke-linecap="round"/>`,
+    msg:'Está bien sentirse triste. Todos nos sentimos así a veces. Un abrazo y respirar despacio pueden ayudar. ¿Respiramos juntas?'},
+  enojada:{n:'Enojada',c:'#d9734e',svg:`${eyes}<path d="M26 32 l16 8 M74 32 l-16 8" stroke="#3b2f26" stroke-width="5" stroke-linecap="round"/><path d="M36 66 h28" stroke="#3b2f26" stroke-width="5" stroke-linecap="round"/>`,
+    msg:'Está bien sentirse enojada. Tu cuerpo está caliente como un volcán. Vamos a respirar despacito para que se enfríe.'},
+  miedo:{n:'Con miedo',c:'#8c6a9e',svg:`<circle cx="36" cy="44" r="8" fill="#fff" stroke="#3b2f26" stroke-width="3"/><circle cx="64" cy="44" r="8" fill="#fff" stroke="#3b2f26" stroke-width="3"/><circle cx="36" cy="45" r="3.5" fill="#3b2f26"/><circle cx="64" cy="45" r="3.5" fill="#3b2f26"/><ellipse cx="50" cy="66" rx="7" ry="9" fill="#3b2f26"/><path d="M28 30 q8 -6 14 0 M58 30 q8 -6 14 0" stroke="#3b2f26" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    msg:'Está bien tener miedo. Aquí estás segura y no estás sola. Vamos a respirar juntas, despacito.'}
+};
+const face=k=>`<g class="face"><circle cx="50" cy="52" r="42" fill="${F[k].c}"/><circle cx="50" cy="52" r="42" fill="#fff" opacity=".18"/>${F[k].svg}</g>`;
+$('faces').innerHTML=Object.keys(F).map(k=>`<button class="card" data-k="${k}"><svg viewBox="0 0 100 100">${face(k)}</svg>${F[k].n}</button>`).join('');
+let cur='feliz',muted=false,ctx=null,run=0,after=false;
+function view(v){['vPick','vTalk','vBreath'].forEach(x=>$(x).classList.toggle('on',x===v))}
+function tint(c){$('stage').style.setProperty('--tone',c)}
+$('faces').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;cur=b.dataset.k;tint(F[cur].c);
+  $('bigFace').innerHTML=face(cur);$('msg').textContent=after?afterMsg(cur):F[cur].msg;view('vTalk');say(after?afterMsg(cur):F[cur].msg);soft(392)});
+function afterMsg(k){return k==='feliz'?'¡Qué bien! Tu cuerpo está tranquilo y contento. Puedes volver a respirar con el globo cuando quieras.':'Gracias por decirme cómo te sientes. Está bien. Podemos respirar otra vez, o pedir un abrazo a alguien que te quiere.'}
+$('back1').addEventListener('click',()=>{run++;stopPad();view('vPick');tint('#e9b949');say('¿Cómo te sientes?')});
+$('goBreath').addEventListener('click',breathe);
+$('stop').addEventListener('click',()=>finish(true));
+$('ball').innerHTML=`<path d="M100 196 q-8 20 6 44" stroke="currentColor" stroke-width="2.5" fill="none" opacity=".5"/><ellipse id="bl" cx="100" cy="100" rx="90" ry="98" style="fill:var(--tone)"/><path d="M100 196 l-9 12 h18z" style="fill:var(--tone)"/><ellipse cx="66" cy="56" rx="18" ry="30" fill="#fff" opacity=".35" transform="rotate(-25 66 56)"/><circle cx="78" cy="96" r="5" fill="#3b2f26"/><circle cx="122" cy="96" r="5" fill="#3b2f26"/><path d="M86 118 Q100 128 114 118" stroke="#3b2f26" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CYC=5,IN=4000,HOLD=1200,OUT=5000;
+async function breathe(){
+  const id=++run;view('vBreath');$('dots').innerHTML='<i></i>'.repeat(CYC);const ball=$('ball');
+  say('Pon una mano en tu pancita. Vamos a inflar el globo juntas.');await sleep(3800);if(id!==run)return;
+  for(let c=0;c<CYC;c++){
+    $('cue').textContent='Inhala';say(c===0?'Inhala por la nariz… despacito':'Inhala');padTo(.09,IN);
+    ball.animate([{transform:'scale(.45)'},{transform:'scale(1)'}],{duration:IN,easing:'ease-in-out',fill:'forwards'});
+    await sleep(IN);if(id!==run)return;
+    $('cue').textContent='…';await sleep(HOLD);if(id!==run)return;
+    $('cue').textContent='Exhala';say(c===0?'Ahora saca el aire por la boca, como si soplaras una vela':'Exhala');padTo(.015,OUT);
+    ball.animate([{transform:'scale(1)'},{transform:'scale(.45)'}],{duration:OUT,easing:'ease-in-out',fill:'forwards'});
+    await sleep(OUT);if(id!==run)return;$('dots').children[c].classList.add('on');
+  }
+  finish(false);
+}
+function finish(early){run++;stopPad();after=true;$('ball').getAnimations().forEach(a=>a.cancel());view('vPick');$('ask').textContent='¿Cómo te sientes ahora?';
+  say(early?'Está bien. Puedes respirar cuando quieras. ¿Cómo te sientes ahora?':'Lo hiciste muy despacito. Tu cuerpo te lo agradece. ¿Cómo te sientes ahora?')}
+let pad=null;
+function padTo(v,ms){if(muted||!ctx)return;if(!pad){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o1.type='sine';o2.type='sine';o1.frequency.value=196;o2.frequency.value=294;f.type='lowpass';f.frequency.value=800;g.gain.value=.001;o1.connect(f);o2.connect(f);f.connect(g).connect(ctx.destination);o1.start();o2.start();pad={o1,o2,g}}
+  const t=ctx.currentTime;pad.g.gain.cancelScheduledValues(t);pad.g.gain.setValueAtTime(Math.max(.001,pad.g.gain.value),t);pad.g.gain.linearRampToValueAtTime(v,t+ms/1000);
+  pad.o2.frequency.setTargetAtTime(v>.05?330:294,t,ms/3000)}
+function stopPad(){if(!pad)return;const t=ctx.currentTime;pad.g.gain.cancelScheduledValues(t);pad.g.gain.setValueAtTime(pad.g.gain.value,t);pad.g.gain.linearRampToValueAtTime(.0001,t+.8);const p=pad;pad=null;setTimeout(()=>{p.o1.stop();p.o2.stop()},900)}
+function soft(f){if(muted||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1)}
+function say(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.75;u.pitch=1;const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('mute').addEventListener('click',()=>{muted=!muted;$('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted){stopPad();if('speechSynthesis' in window)speechSynthesis.cancel()}});
+$('play').addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}$('start').remove();say('Hola. ¿Cómo te sientes hoy?')});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>

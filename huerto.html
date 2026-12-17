@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mi huerto</title>
+<meta name="claude:search" content="Juego tranquilo de huerto para preescolar, estilo Montessori: con pala, semillas, agua y sol la niña cuida tres parcelas donde crecen maíz, jitomate, calabaza y frijol (la milpa), y luego cosecha y cuenta los frutos. Sin puntos ni tiempo, con voz en español que explica cada paso. Parecido a un juego de jardinería o granja para niños pequeños.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script>
+<style>
+/* VOICE: calmado, cuidadoso, curioso; el error es una pista, no un fallo
+   IDEA: un huacal de madera con tres parcelas de tierra, como el huerto de la escuela
+   PICTURE: cielo suave, sol, las tres parcelas grandes; abajo las herramientas
+   COLOUR and TYPE: crema, salvia, terracota, mostaza; Fredoka redondeada
+   LAYOUT: barra con la canasta arriba, parcelas al centro, herramientas abajo */
+:root{color-scheme:light dark;--sky:light-dark(#dcefee,#1f2d3a);--sky2:light-dark(#f7f1e5,#2c3a3a);--grass:light-dark(#9cbf86,#4b6b45);--ink:light-dark(#3b2f26,#f4ecdf);--panel:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:4px solid #d9734e;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:linear-gradient(var(--sky),var(--sky2) 62%,var(--grass) 62%);display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:1.5vh;overflow:hidden}
+#sun{position:absolute;top:6%;left:8%;width:clamp(60px,12vmin,110px);aspect-ratio:1;border-radius:50%;background:#f3c969;box-shadow:0 0 0 14px rgba(243,201,105,.25),0 0 0 30px rgba(243,201,105,.12);transition:box-shadow .6s}
+#sun.on{box-shadow:0 0 0 24px rgba(243,201,105,.45),0 0 0 54px rgba(243,201,105,.2)}
+#hills{position:absolute;left:0;right:0;top:calc(62% - 22vh);height:22vh;width:100%}
+#cloud{position:absolute;top:14%;width:clamp(120px,22vw,220px);animation:cl 80s linear infinite}
+@keyframes cl{from{left:-25%}to{left:110%}}
+@media (max-aspect-ratio:3/4){#box{gap:0;padding:0 1%}.plot svg{transform:scale(1.3);transform-origin:50% 88%}#bed{padding-bottom:4vh}}
+#top{width:100%;max-width:760px;display:flex;justify-content:flex-end;align-items:center;gap:10px;position:relative;z-index:2}
+.emb #top{padding-left:62px}
+#basket{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:999px;padding:6px 14px 6px 8px;min-height:56px;backdrop-filter:blur(6px)}
+#basket svg.b{width:46px;height:46px}
+#crop{display:flex;gap:10px;flex-wrap:wrap}
+.cnt{display:flex;align-items:center;gap:2px;font-weight:700;font-size:20px}
+.cnt svg{width:28px;height:28px}
+.corner{width:52px;height:52px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center;flex:none}
+#bed{position:relative;z-index:1;flex:1;width:100%;max-width:760px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2vh}
+#box{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;padding:0 3% 0;position:relative}
+#box::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:34px;border-radius:10px;background:linear-gradient(#b07b4f,#8a5a36);box-shadow:inset 0 3px 0 rgba(255,255,255,.2),0 8px 14px rgba(0,0,0,.15);z-index:-1}
+.plot{border:0;background:none;padding:0;aspect-ratio:100/130;max-height:52vh;width:100%;position:relative}
+.plot svg{width:100%;height:100%;overflow:visible}
+.plot.dig{animation:dig .4s 2}
+@keyframes dig{50%{transform:translateY(4px) rotate(-1.5deg)}}
+.grow{animation:grow .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes grow{from{transform:scale(.7);opacity:.4}}
+.drop{position:fixed;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#6fb3d2;pointer-events:none;z-index:5}
+.ray{position:fixed;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(rgba(243,201,105,.55),transparent 65%)}
+.fly{position:fixed;z-index:6;pointer-events:none;width:44px;height:44px}
+.bubble{position:fixed;z-index:7;pointer-events:none;font-weight:700;font-size:36px;color:#fff;-webkit-text-stroke:5px #3b2f26;paint-order:stroke fill}
+#tools{position:relative;z-index:2;display:flex;gap:clamp(6px,2vw,14px);justify-content:center;flex-wrap:wrap;background:var(--panel);padding:10px;border-radius:26px;backdrop-filter:blur(6px)}
+.tool{width:clamp(62px,15vw,92px);aspect-ratio:1;border-radius:22px;border:0;background:#fffaf0;box-shadow:0 5px 0 rgba(59,47,38,.18);display:grid;place-items:center;transition:transform .2s}
+.tool svg{width:72%;height:72%}
+.tool.on{background:#f3c969;transform:translateY(-6px);box-shadow:0 10px 0 rgba(59,47,38,.2)}
+#seeds{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);display:none;gap:10px;background:#fffaf0;padding:10px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#seeds.open{display:flex}
+.seed{width:clamp(62px,15vw,84px);aspect-ratio:.8;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:14px;color:#3b2f26}
+.seed svg{width:70%;height:60%}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:rgba(59,47,38,.25)}
+#play{width:min(56vw,230px);aspect-ratio:1;border-radius:50%;border:0;background:#7fa37a;box-shadow:0 10px 0 #5b7f56;display:grid;place-items:center;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.05}}
+</style>
+<div id="stage">
+  <div id="sun"></div>
+  <svg id="hills" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 200 L140 120 Q170 96 200 118 L330 70 Q360 52 390 72 L520 150 L600 110 Q640 80 690 104 L820 60 Q850 46 880 64 L1000 140 V200Z" fill="#b9d0c4"/><path d="M330 70 Q360 52 390 72 L372 82 Q360 74 348 84Z M820 60 Q850 46 880 64 L866 74 Q852 64 838 76Z" fill="#fffaf0"/><path d="M0 200 Q250 150 500 175 T1000 160 V200Z" fill="#a9c99a"/></svg>
+  <svg id="cloud" viewBox="0 0 200 60" aria-hidden="true"><g fill="#fff" opacity=".85"><ellipse cx="70" cy="38" rx="60" ry="20"/><ellipse cx="110" cy="26" rx="40" ry="24"/><ellipse cx="140" cy="40" rx="40" ry="16"/></g></svg>
+  <div id="top">
+    <div id="basket" aria-label="Canasta de cosecha"><svg class="b" viewBox="0 0 48 48"><path d="M8 20h32l-4 20H12z" fill="#c98a4b"/><path d="M8 20h32" stroke="#8a5a36" stroke-width="4" stroke-linecap="round"/><path d="M14 20 Q24 4 34 20" fill="none" stroke="#8a5a36" stroke-width="3.5"/><path d="M13 27h22M14 33h20" stroke="#a8713f" stroke-width="2"/></svg><div id="crop"></div></div>
+    <button id="mute" class="corner" aria-label="Sonido"><svg width="24" height="24" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="bed"><div id="box"></div></div>
+  <div id="tools">
+    <div id="seeds" role="group" aria-label="Semillas"></div>
+  </div>
+  <div id="start"><button id="play" aria-label="Empezar"><svg width="44%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg></button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TYPES={
+  maiz:{n:'maíz',pl:'elotes',one:'elote',f:0,col:'#f3c969',range:[2,3]},
+  jitomate:{n:'jitomate',pl:'jitomates',one:'jitomate',f:0,col:'#e0614a',range:[3,5]},
+  calabaza:{n:'calabaza',pl:'calabazas',one:'calabaza',f:1,col:'#e8964a',range:[2,3]},
+  frijol:{n:'frijol',pl:'vainas de frijol',one:'vaina',f:1,col:'#8cbf6a',range:[3,5]}
+};
+const WORDS=['cero','uno','dos','tres','cuatro','cinco'];
+const FRUIT={
+  maiz:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -12 Q7 0 0 12 Q-7 0 0 -12Z" fill="#f3c969"/><path d="M-2 -8 v16 M2 -8 v16" stroke="#d9a83a" stroke-width="1"/><path d="M0 12 Q-9 4 -6 -10 M0 12 Q9 4 6 -10" fill="none" stroke="#7fa37a" stroke-width="3"/></g>`,
+  jitomate:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="7.5" fill="#e0614a"/><circle cx="-2.5" cy="-2.5" r="2" fill="#fff" opacity=".4"/><path d="M-4 -7 L0 -4 L4 -7 L0 -9Z" fill="#5b7f56"/></g>`,
+  calabaza:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="13" ry="10" fill="#e8964a"/><path d="M-5 -9 Q-8 0 -5 9 M5 -9 Q8 0 5 9 M0 -10 V10" stroke="#c97232" stroke-width="1.6" fill="none"/><path d="M0 -10 q2 -5 5 -6" stroke="#5b7f56" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`,
+  frijol:(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3 -10 Q6 -4 4 10 Q1 12 -1 9 Q1 -2 -6 -8Z" fill="#8cbf6a" stroke="#5b7f56" stroke-width="1"/><circle cx="1" cy="-3" r="1.4" fill="#5b7f56"/><circle cx="2" cy="2" r="1.4" fill="#5b7f56"/><circle cx="2" cy="7" r="1.4" fill="#5b7f56"/></g>`
+};
+const leaf=(x,y,r,s=1)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0 Q10 -10 22 -2 Q10 6 0 0Z" fill="#7fa37a" stroke="#5b7f56" stroke-width="1"/>`;
+function plant(p){
+  const t=p.type,st=p.stage,flowers=st===5,fruits=st===6;
+  const fl=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="3.4" fill="#fffaf0"/><circle r="1.6" fill="#f3c969"/></g>`;
+  let g='';
+  if(t==='maiz'){const h=st>=4?78:40;g+=`<path d="M50 108 V${108-h}" stroke="#7fa37a" stroke-width="5" stroke-linecap="round"/>`;
+    g+=leaf(50,96,-30,1.6)+leaf(50,88,-150,1.6)+leaf(50,74,-20,1.5)+leaf(50,64,-160,1.4);
+    if(st>=5)g+=`<path d="M50 ${108-h} l-6 -8 M50 ${108-h} l6 -8 M50 ${108-h} v-10" stroke="#d9a83a" stroke-width="2" stroke-linecap="round"/>`;
+    if(fruits)p.pos.forEach(([x,y])=>g+=FRUIT.maiz(x,y,1.1));}
+  if(t==='jitomate'){g+=`<path d="M50 108 Q42 90 52 76 Q60 62 48 46" stroke="#5b7f56" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M64 108 V40" stroke="#b07b4f" stroke-width="2.5"/>`;
+    g+=leaf(48,96,-160)+leaf(50,84,-20)+leaf(54,70,-150)+leaf(50,56,-30);
+    if(flowers)g+=fl(40,80)+fl(58,64)+fl(44,52);if(fruits)p.pos.forEach(([x,y])=>g+=FRUIT.jitomate(x,y,1.1));}
+  if(t==='calabaza'){g+=`<path d="M50 108 Q30 98 14 104 M50 108 Q70 96 88 102" stroke="#5b7f56" stroke-width="3" fill="none"/>`;
+    g+=`<g fill="#7fa37a" stroke="#5b7f56" stroke-width="1"><path d="M50 106 q-14 -30 -26 -18 q-8 12 26 18Z"/><path d="M50 106 q14 -34 28 -20 q6 14 -28 20Z"/><path d="M50 106 q-2 -36 10 -34 q8 8 -10 34Z"/></g>`;
+    if(flowers)g+=`<path d="M34 86 l-5 -8 h10z M66 82 l-5 -8 h10z" fill="#f3c969"/>`;if(fruits)p.pos.forEach(([x,y])=>g+=FRUIT.calabaza(x,y,1));}
+  if(t==='frijol'){g+=`<path d="M50 110 V28" stroke="#b07b4f" stroke-width="3"/><path d="M50 106 Q40 94 50 84 Q60 74 50 64 Q40 54 50 44 Q58 36 50 30" stroke="#5b7f56" stroke-width="3" fill="none"/>`;
+    g+=leaf(48,90,-160,.9)+leaf(52,78,-20,.9)+leaf(48,62,-160,.9)+leaf(52,48,-25,.9);
+    if(flowers)g+=fl(42,70)+fl(58,56)+fl(42,42);if(fruits)p.pos.forEach(([x,y])=>g+=FRUIT.frijol(x,y,1.2));}
+  return g;
+}
+function plotSVG(p){
+  let g=`<ellipse cx="50" cy="114" rx="46" ry="14" fill="#7a4e2f"/><ellipse cx="50" cy="110" rx="44" ry="11" fill="#9a6a44"/><g fill="#7a4e2f" opacity=".6"><circle cx="30" cy="110" r="1.6"/><circle cx="66" cy="112" r="1.6"/><circle cx="54" cy="106" r="1.3"/></g>`;
+  if(p.stage===1)g+=`<ellipse cx="50" cy="109" rx="12" ry="4.5" fill="#4a2e1c"/>`;
+  if(p.stage===2)g+=`<ellipse cx="50" cy="108" rx="11" ry="5" fill="#7a4e2f"/><path d="M44 107 q6 -4 12 0" stroke="#5e3b22" stroke-width="1.5" fill="none"/>`;
+  if(p.stage===3)g+=`<path d="M50 109 V94" stroke="#7fa37a" stroke-width="3" stroke-linecap="round"/>${leaf(50,96,-30,.8)}${leaf(50,96,-150,.8)}`;
+  if(p.stage>=4)g+=plant(p);
+  if(p.wet)g+=`<ellipse cx="50" cy="111" rx="40" ry="9" fill="#5e3b22" opacity=".35"/>`;
+  return `<svg viewBox="0 0 100 130"><g class="${p.anim?'grow':''}" style="transform-origin:50px 110px">${g}</g></svg>`;
+}
+const TOOLS=[
+  {k:'pala',n:'la pala',svg:'<path d="M32 6 L42 16 L26 32 L16 22Z" fill="#b07b4f"/><path d="M21 27 L8 40 Q4 44 8 48 Q12 52 16 48 L29 35" fill="#9aa3ad" stroke="#6f7883" stroke-width="2"/><circle cx="37" cy="11" r="5" fill="none" stroke="#8a5a36" stroke-width="3"/>'},
+  {k:'semilla',n:'las semillas',svg:'<path d="M10 14 h28 v28 a4 4 0 0 1-4 4 H14 a4 4 0 0 1-4-4z" fill="#f3e3c3" stroke="#c98a4b" stroke-width="2"/><path d="M10 14 l4 -6 h20 l4 6" fill="#e8d2a6" stroke="#c98a4b" stroke-width="2"/><g fill="#8a5a36"><ellipse cx="18" cy="28" rx="3" ry="4.5"/><ellipse cx="27" cy="32" rx="3" ry="4.5"/><ellipse cx="32" cy="24" rx="3" ry="4.5"/><ellipse cx="22" cy="38" rx="3" ry="4.5"/></g>'},
+  {k:'agua',n:'la regadera',svg:'<path d="M12 18 h22 v22 a4 4 0 0 1-4 4 H16 a4 4 0 0 1-4-4z" fill="#6fb3d2"/><path d="M34 22 L46 12" stroke="#6fb3d2" stroke-width="5" stroke-linecap="round"/><path d="M12 22 Q2 22 6 34" fill="none" stroke="#4d93b3" stroke-width="3"/><g fill="#6fb3d2"><circle cx="44" cy="20" r="1.8"/><circle cx="47" cy="25" r="1.8"/></g>'},
+  {k:'sol',n:'el sol',svg:'<circle cx="24" cy="24" r="10" fill="#f3c969"/><g stroke="#e9b949" stroke-width="3.5" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g>'},
+  {k:'canasta',n:'la canasta',svg:'<path d="M8 20h32l-4 20H12z" fill="#c98a4b"/><path d="M8 20h32" stroke="#8a5a36" stroke-width="4" stroke-linecap="round"/><path d="M14 20 Q24 4 34 20" fill="none" stroke="#8a5a36" stroke-width="3.5"/><circle cx="20" cy="18" r="5" fill="#e0614a"/><circle cx="29" cy="17" r="5" fill="#f3c969"/>'}
+];
+const tools=$('tools');
+TOOLS.forEach(t=>tools.insertAdjacentHTML('beforeend',`<button class="tool" data-k="${t.k}" aria-label="${t.n}"><svg viewBox="0 0 48 48">${t.svg}</svg></button>`));
+const SEEDBG={maiz:'#f7e3a8',jitomate:'#f5c4b8',calabaza:'#f7d3ae',frijol:'#d4e6c3'};
+$('seeds').innerHTML=Object.keys(TYPES).map(k=>`<button class="seed" data-s="${k}" style="background:${SEEDBG[k]}" aria-label="${TYPES[k].n}"><svg viewBox="-16 -16 32 32">${FRUIT[k](0,0,1.1)}</svg>${TYPES[k].n}</button>`).join('');
+
+let tool=null,seed=null,muted=false,ctx=null,firstMilpa=true;
+const harvest={maiz:0,jitomate:0,calabaza:0,frijol:0};
+const plots=[0,1,2].map(()=>({stage:0,type:null,pos:[],wet:false,anim:false}));
+const box=$('box');
+box.innerHTML=plots.map((_,i)=>`<button class="plot" data-i="${i}" aria-label="Parcela ${i+1}"></button>`).join('');
+function draw(i){const p=plots[i];box.children[i].innerHTML=plotSVG(p);p.anim=false}
+plots.forEach((_,i)=>draw(i));
+function drawCrop(){$('crop').innerHTML=Object.keys(harvest).filter(k=>harvest[k]).map(k=>`<span class="cnt"><svg viewBox="-16 -16 32 32">${FRUIT[k](0,0,1.1)}</svg>${harvest[k]}</span>`).join('')}
+
+tools.addEventListener('click',e=>{
+  const s=e.target.closest('.seed');
+  if(s){seed=s.dataset.s;tool='semilla';$('seeds').classList.remove('open');mark();say(`Semilla de ${TYPES[seed].n}. Ahora toca un hoyito.`);tone(660,0,.12);return}
+  const b=e.target.closest('.tool');if(!b)return;
+  tool=b.dataset.k;
+  if(tool==='semilla'){$('seeds').classList.toggle('open');say('¿Qué quieres sembrar?')}else{$('seeds').classList.remove('open');say(`Tienes ${TOOLS.find(t=>t.k===tool).n}.`)}
+  mark();tone(520,0,.1);
+});
+function mark(){document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.k===tool))}
+
+const NEED=['pala','semilla','agua','sol','agua','sol','canasta'];
+const HINT=['Esta tierra está lista. Primero haz un hoyito con la pala.','Ya hay un hoyito. Ahora pon una semilla.','La semilla necesita agua.','La plantita necesita sol.','La planta tiene sed. Necesita agua.','La planta necesita sol para dar frutos.','¡Ya se puede cosechar! Usa la canasta.'];
+box.addEventListener('click',e=>{
+  const b=e.target.closest('.plot');if(!b)return;const i=+b.dataset.i,p=plots[i];
+  if(!tool){say(HINT[p.stage]);return}
+  if(tool==='semilla'&&!seed){$('seeds').classList.add('open');say('¿Qué quieres sembrar?');return}
+  if(tool!==NEED[p.stage]){say(HINT[p.stage]);return}
+  act(i,b);
+});
+async function act(i,b){
+  const p=plots[i],r=b.getBoundingClientRect();
+  if(tool==='pala'){b.classList.remove('dig');void b.offsetWidth;b.classList.add('dig');noise(.25,.6,500);p.stage=1;draw(i);say('¡Hiciste un hoyito!');return}
+  if(tool==='semilla'){p.type=seed;p.stage=2;p.wet=false;draw(i);tone(523,0,.15);say(`Sembraste ${TYPES[seed].f?'una':'un'} ${TYPES[seed].n}. Ahora tápala con tierra… ¡listo!`);
+    if(firstMilpa&&seed!=='jitomate'){firstMilpa=false;setTimeout(()=>say('El maíz, el frijol y la calabaza crecen juntos. Se llama milpa.'),3600)}return}
+  if(tool==='agua'){rain(r);p.wet=true;setTimeout(()=>{p.stage++;p.anim=true;draw(i);chime()},900);say(p.stage===2?'La semilla toma agua… ¡mira, salió un brote!':'La planta toma agua y crece.');return}
+  if(tool==='sol'){shine(r);setTimeout(()=>{p.stage++;p.wet=false;p.anim=true;
+      if(p.stage===6){const [a,z]=TYPES[p.type].range,n=a+Math.floor(Math.random()*(z-a+1));p.pos=fruitPos(p.type,n)}
+      draw(i);chime()},900);
+    say(p.stage===3?'El sol ayuda a la plantita a crecer.':`¡Salieron ${p.type==='maiz'?'elotes':'frutos'}! ¿Cuántos hay?`);return}
+  if(tool==='canasta'){const t=p.type,n=p.pos.length,svg=box.children[i].querySelector('svg'),sr=svg.getBoundingClientRect(),br=$('basket').getBoundingClientRect();
+    p.pos.forEach(([x,y],k)=>setTimeout(()=>{
+      const f=document.createElement('div');f.className='fly';f.innerHTML=`<svg viewBox="-16 -16 32 32">${FRUIT[t](0,0,1.1)}</svg>`;
+      const sx=sr.left+x/100*sr.width-22,sy=sr.top+y/130*sr.height-22;f.style.left=sx+'px';f.style.top=sy+'px';document.body.appendChild(f);
+      const bb=document.createElement('div');bb.className='bubble';bb.textContent=k+1;bb.style.left=(sx+10)+'px';bb.style.top=(sy-30)+'px';document.body.appendChild(bb);
+      bb.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.2)',offset:.3},{opacity:0,transform:'translateY(-20px)'}],{duration:1100}).onfinish=()=>bb.remove();
+      f.animate([{transform:'translate(0,0)'},{transform:`translate(${br.left+20-sx}px,${br.top+10-sy}px) scale(.6)`}],{duration:700,delay:250,easing:'ease-in',fill:'forwards'}).onfinish=()=>{f.remove();harvest[t]++;drawCrop()};
+      sayNow(WORDS[k+1]);tone(523+k*80,0,.15);
+    },k*900));
+    setTimeout(()=>{say(`¡${WORDS[n][0].toUpperCase()+WORDS[n].slice(1)} ${n===1?TYPES[t].one:TYPES[t].pl}! La tierra queda lista para sembrar otra vez.`);p.stage=0;p.type=null;p.pos=[];draw(i)},n*900+400);
+  }
+}
+function fruitPos(t,n){
+  const P={maiz:[[44,64],[57,52],[44,40]],jitomate:[[40,90],[60,82],[42,66],[60,58],[50,46]],calabaza:[[24,100],[76,98],[50,98]],frijol:[[40,80],[60,70],[40,56],[60,46],[42,36]]};return P[t].slice(0,n)}
+function rain(r){for(let k=0;k<14;k++){const d=document.createElement('div');d.className='drop';d.style.left=(r.left+r.width*(.2+Math.random()*.6))+'px';d.style.top=(r.top+r.height*.2)+'px';document.body.appendChild(d);
+  d.animate([{transform:'translateY(0)',opacity:1},{transform:`translateY(${r.height*.6}px)`,opacity:0}],{duration:700,delay:k*45,easing:'ease-in'}).onfinish=()=>d.remove()}
+  noise(.9,.15,3000)}
+function shine(r){$('sun').classList.add('on');setTimeout(()=>$('sun').classList.remove('on'),1400);
+  const g=document.createElement('div');g.className='ray';g.style.left=(r.left-r.width*.2)+'px';g.style.top=(r.top-r.width*.1)+'px';g.style.width=g.style.height=r.width*1.4+'px';document.body.appendChild(g);
+  g.animate([{opacity:0,transform:'scale(.6)'},{opacity:1},{opacity:0,transform:'scale(1.1)'}],{duration:1400}).onfinish=()=>g.remove();[659,784,988].forEach((f,i)=>tone(f,i*.12,.4,'sine',.08))}
+
+function tone(f,t0,dur,type='triangle',vol=.15){if(muted||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+dur)}
+function chime(){[784,988,1175].forEach((f,i)=>tone(f,i*.1,.5,'sine',.08))}
+function noise(dur,vol,freq){if(muted||!ctx)return;const buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const n=ctx.createBufferSource();n.buffer=buf;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=ctx.createGain();g.gain.value=vol;n.connect(f).connect(g).connect(ctx.destination);n.start()}
+function voice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang&&v.lang.startsWith('es'))}
+function say(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.82;u.pitch=1.1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function sayNow(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('mute').addEventListener('click',()=>{muted=!muted;$('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()});
+$('play').addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}$('start').remove();say('Bienvenida a tu huerto. Escoge una herramienta y toca la tierra. ¿Qué necesitará primero?')});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>

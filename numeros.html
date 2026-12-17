@@ -94,7 +94,7 @@ button:focus-visible{outline:5px solid #3a86ff;outline-offset:4px}
   </div>
 
   <div id="bigNum"><span></span></div>
-  <div id="party"><span>¡Muy bien!</span></div>
+  <div id="party"><span>¡Lo lograste!</span></div>
 </div>
 <script>
 {
@@ -121,10 +121,10 @@ const VOW=[
 const WORDS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
 
 /* ---------- estado ---------- */
-const GOAL=5;const AGE4=/[?&]nivel=4/.test(location.search);let mode='menu',stars=0,muted=false,ctx=null,busy=false,timers=[];
+const GOAL=5;let rounds=0,lr=0;const AGE4=/[?&]nivel=4/.test(location.search);let mode='menu',stars=0,muted=false,ctx=null,busy=false,timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
-function drawHud(){hud.innerHTML=mode==='menu'?'':Array.from({length:GOAL},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.7)'}" stroke="${i<stars?'#e0a800':'#d8c08a'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
+function drawHud(){hud.innerHTML=mode==='menu'?'':Array.from({length:0},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.7)'}" stroke="${i<stars?'#e0a800':'#d8c08a'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
 function go(m){
   clearTimers();busy=false;mode=m;stars=0;
   for(const v of ['menu','vNum','vLet'])$(v).classList.toggle('on',v===(m==='menu'?'menu':m==='num'?'vNum':'vLet'));
@@ -139,7 +139,7 @@ function go(m){
 let N=0,counted=0,thing;
 function numRound(){
   busy=false;counted=0;
-  const max=stars<2?3:5,maxAll=stars>=3&&Math.random()<.3?10:max;
+  const max=rounds++<2?3:5,maxAll=rounds>=5&&Math.random()<.3?10:max;
   let n;do{n=AGE4?3+Math.floor(Math.random()*8):1+Math.floor(Math.random()*maxAll)}while(n===N);N=n;$('pick').innerHTML='';
   thing=THINGS[Math.floor(Math.random()*THINGS.length)];
   const box=$('items'),s=Math.min(innerWidth*(N>6?.17:N>3?.22:.27),innerHeight*(N>6?.2:.26),190);
@@ -159,7 +159,7 @@ $('items').addEventListener('pointerdown',e=>{
   if(counted===N){busy=true;later(()=>{
     const w=N===1?(thing.f?'Una':'Un'):WORDS[N][0].toUpperCase()+WORDS[N].slice(1);
     $('bigNum').querySelector('span').textContent=N;$('bigNum').classList.add('show');
-    say(`¡${w} ${N===1?thing.one:thing.many}! ¡Muy bien!`);confettiAt(innerWidth/2,innerHeight/2);ding();
+    say(`¡${w} ${N===1?thing.one:thing.many}! ¡Lo lograste!`);confettiAt(innerWidth/2,innerHeight/2);ding();
     win(()=>{$('bigNum').classList.remove('show');numRound()});
   },700)}
 });
@@ -184,7 +184,7 @@ let target;
 function letRound(){
   busy=false;
   let t;do{t=VOW[Math.floor(Math.random()*VOW.length)]}while(t===target);target=t;
-  const others=VOW.filter(v=>v!==target).sort(()=>Math.random()-.5).slice(0,AGE4?2:(stars<2?1:2));
+  const others=VOW.filter(v=>v!==target).sort(()=>Math.random()-.5).slice(0,AGE4?2:(lr++<2?1:2));
   const opts=[target,...others].sort(()=>Math.random()-.5);
   $('blocks').innerHTML=opts.map(v=>`<button class="blk" data-l="${v.l}" style="background:${v.c}" aria-label="Letra ${v.l}"><b>${v.l}</b>${AGE4?'':`<svg viewBox="0 0 100 100">${v.svg}</svg>`}</button>`).join('');
   if(AGE4){$('askLetT').innerHTML=`<svg viewBox="0 0 100 100" width="62" height="62" style="vertical-align:middle">${target.svg}</svg> ¿?`;say(`¿Con qué letra empieza ${target.w}?`)}
@@ -208,9 +208,8 @@ $('askLet').addEventListener('click',()=>{if(!busy)say(AGE4?`¿Con qué letra em
 
 /* ---------- premio ---------- */
 function win(next){
-  stars++;drawHud();
-  if(stars>=GOAL){
-    later(()=>{$('party').classList.add('show');tune();say('¡Muy bien! ¡Eres una campeona!');
+  if(false){
+    later(()=>{$('party').classList.add('show');tune();say('¡Lo lograste! ¡Eres una campeona!');
       for(let k=0;k<7;k++)later(()=>confettiAt(Math.random()*innerWidth,Math.random()*innerHeight*.6),k*170)},1600);
     later(()=>{$('party').classList.remove('show');stars=0;drawHud();next()},5200);
   }else later(next,2600);
@@ -226,7 +225,7 @@ function tone(f,t0,dur,type='triangle',vol=.22){if(muted||!ctx)return;const o=ct
 const SCALE=[523,587,659,698,784,880,988,1047,1175,1319];
 function blip(n){tone(SCALE[(n-1)%SCALE.length],0,.18,'sine',.25)}
 function ding(){tone(784,0,.25);tone(1047,.1,.35)}
-function boop(){tone(330,0,.15,'sine',.2);tone(262,.1,.2,'sine',.2)}
+function boop(){}
 function tune(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,.3))}
 function say(txt){
   if(muted||!('speechSynthesis' in window))return;

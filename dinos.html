@@ -128,7 +128,7 @@ const DINOS=[
 const stage=document.getElementById('stage'),nests=document.getElementById('nests'),hud=document.getElementById('hud'),word=document.getElementById('word');
 const GOAL=9;const AGE4=/[?&]nivel=4/.test(location.search);const WORDS=['cero','uno','dos','tres','cuatro','cinco'];let stars=0,muted=false,ctx=null,wordT,busy=false,slots=[];
 
-function drawHud(){hud.innerHTML=Array.from({length:GOAL},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.55)'}" stroke="${i<stars?'#e0a800':'rgba(255,255,255,.85)'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
+function drawHud(){hud.innerHTML=Array.from({length:0},(_,i)=>`<svg class="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${i<stars?'#ffd23f':'rgba(255,255,255,.55)'}" stroke="${i<stars?'#e0a800':'rgba(255,255,255,.85)'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`).join('')}
 
 const nestSVG=`<ellipse cx="60" cy="104" rx="50" ry="12" fill="#7a4a1e"/><path d="M12 100 Q60 124 108 100 Q104 116 60 118 Q16 116 12 100Z" fill="#a86b32"/><path d="M18 102 l10 6 M34 108 l10 3 M62 110 l12 -2 M86 106 l12 -5" stroke="#6a3d14" stroke-width="3" stroke-linecap="round"/>`;
 const cracks=['','<path d="M38 70 l8 -6 l6 8 l7 -7" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linejoin="round"/>','<path d="M38 70 l8 -6 l6 8 l7 -7 l8 7 l8 -6" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M60 46 l-4 10 l6 4" stroke="#6b4a2a" stroke-width="3" fill="none"/>'];
@@ -153,7 +153,7 @@ function tap(i){
     s.open=true;render(i);crackSound();confetti(s.el,s.p);
     setTimeout(()=>{roar(s.d.pitch);show(s.d.n,s.p.c);say(s.d.say)},250);
     s.el.setAttribute('aria-label',s.d.n);
-    stars=Math.min(GOAL,stars+1);drawHud();
+    
     if(slots.every(x=>x.open))setTimeout(finish,2200);
   }else{
     const g=s.el.querySelector('.dz');if(g){g.classList.remove('dino','jump');void g.getBoundingClientRect();g.classList.add('jump')}
@@ -165,7 +165,7 @@ function finish(){
   busy=true;
   setTimeout(()=>{busy=false;newRound()},3200);
   slots.forEach(s=>{const g=s.el.querySelector('.dz');if(g){g.classList.remove('dino','jump');g.classList.add('dance')}});
-  if(stars>=GOAL){show('¡Muy bien!','#ffd23f');say('¡Muy bien! ¡Encontraste todos los dinosaurios!');tune();
+  if(stars>=GOAL){show('¡Lo lograste!','#ffd23f');say('¡Lo lograste! ¡Encontraste todos los dinosaurios!');tune();
     for(let k=0;k<8;k++)setTimeout(()=>confetti(slots[k%3].el,PAL[k%PAL.length]),k*150);
     setTimeout(()=>{stars=0;drawHud()},3000)}
   else{show('¡A bailar!','#fff');tune()}

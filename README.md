@@ -1,8 +1,17 @@
 # Mis juegos 🎈🦖
 
-Colección de juegos educativos para niños de 3 a 5 años, en español, con voz y sin necesidad de saber leer. Funcionan en el navegador de cualquier tablet, celular o computadora, sin instalar nada.
+Colección de juegos educativos para niños de 3 a 5 años, en español, con voz y sin necesidad de saber leer. Tiene un enfoque Montessori y de Disciplina Positiva: sin puntos ni premios, sin sonidos de error y sin prisa. Funcionan en el navegador de cualquier tablet, celular o computadora, sin instalar nada.
 
-## Juegos
+## Explorar con calma
+
+| Juego | Qué aprende |
+|---|---|
+| **Mi huerto** | Ciclo de las plantas y la milpa: pala, semilla, agua y sol; cosechar y contar. |
+| **Frijoles y palitos** | Matemática maya: un frijol vale 1, un palito vale 5, el caracol es el cero. |
+| **Respira conmigo** | Nombrar emociones y calmarse respirando con un globo. |
+| **Muévete como…** | Movimiento libre imitando animales, y estatuas cuando para la música. |
+
+## Jugar
 
 | Juego | Qué aprende |
 |---|---|
@@ -12,6 +21,8 @@ Colección de juegos educativos para niños de 3 a 5 años, en español, con voz
 | **Camino del dino** | Programación: secuencias de flechas para llevar al dino a la manzana. |
 | **Robot bailarín** | Programación: secuencias y memoria, copiando el baile del robot. |
 | **Animalitos** | Animales de la granja y sus sonidos. |
+
+El botón **Para la casa** sugiere una actividad sin pantalla para cada juego.
 
 Arriba del menú hay un selector **3 años / 4+ años** que hace todos los juegos más retadores.
 
@@ -28,6 +39,7 @@ Abre `index.html` en el navegador, o publícalo con GitHub Pages (ver abajo).
 ## Archivos
 
 - `index.html`: menú principal
-- `globos.html`, `dinos.html`, `numeros.html`, `programa.html`, `robot.html`, `animales.html`: los juegos
+- `huerto.html`, `mayas.html`, `respira.html`, `muevete.html`: explorar con calma
+- `globos.html`, `animales.html`, `dinos.html`, `numeros.html`, `programa.html`, `robot.html`: los juegos
 
 Cada juego es un solo archivo HTML, sin dependencias ni compilación. La voz usa la síntesis de voz del navegador (`speechSynthesis`) y los sonidos se generan con Web Audio.

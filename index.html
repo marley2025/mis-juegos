@@ -4,92 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Mis juegos</title>
-<meta name="claude:search" content="Menú de juegos para niños de preescolar con seis tarjetas grandes: reventar globos de colores, burbujas con animalitos de granja, huevos de dinosaurio, números y vocales, y dos juegos de programación (un camino con flechas y un robot que baila). Un selector de edad (3 años o 4 años en adelante) hace los juegos más retadores. Cada juego se abre a pantalla completa y una casita regresa al menú. Con voz en español y sin texto que leer.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Menú de juegos educativos para niños de 3 a 5 años con enfoque Montessori y de Disciplina Positiva: una sección para explorar con calma (huerto, números mayas con frijoles, respiración y emociones, movimiento libre) y otra de juegos (globos, animalitos, dinosaurios, números y letras, dos juegos de programación). Selector de edad y sugerencias de actividades para hacer en casa.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: alegre y sencillo, para tocar sin saber leer
-   IDEA: la repisa de juguetes de un cuarto infantil
-   PICTURE: seis tarjetas grandes, cada una con el dibujo de su juego
-   COLOUR and TYPE: cielo, rosa, verde, amarillo y azul de cada juego; Baloo 2
-   LAYOUT: rejilla de 2x2 que llena la pantalla; una columna en celular vertical */
-:root{color-scheme:light dark;--bg:light-dark(#fff4d6,#231c45);--bg2:light-dark(#ffe1b8,#3a2d6b);--ink:light-dark(#4a2c14,#fff3dc)}
+/* VOICE: sereno, cálido, de casa; para que la niña elija con libertad
+   IDEA: un estante de materiales Montessori de madera, cada juego en su charola
+   PICTURE: tarjetas grandes en tonos tierra con su dibujo; dos repisas
+   COLOUR and TYPE: crema, salvia, terracota, mostaza, lila suave; Fredoka
+   LAYOUT: encabezado con edad y "Para la casa"; dos secciones con rejilla de tarjetas */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e5,#1f2230);--ink:light-dark(#3b2f26,#f4ecdf);--soft:light-dark(#8a7a6a,#b9ad9e);--panel:light-dark(#fffaf0,#2a2e3f);--terra:#d9734e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-button{font:inherit;cursor:pointer}button:focus-visible{outline:5px solid #3a86ff;outline-offset:4px}
+html,body{margin:0;height:100%;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:4px solid var(--terra);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-#menu{position:fixed;inset:0;background:radial-gradient(circle at 50% 0,var(--bg),var(--bg2));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(12px,2.6vmin,24px);padding:calc(max(10px,env(safe-area-inset-top)) + 66px) max(16px,3vw) max(16px,env(safe-area-inset-bottom))}
-#ages{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:4px;padding:5px;background:#fff;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
-.age{border:0;border-radius:999px;height:44px;padding:0 20px;font-weight:800;font-size:20px;background:transparent;color:#3a2210;white-space:nowrap}
-.age.on{background:#ffd23f;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
-.card{border:0;border-radius:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 14px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15),0 8px 0 rgba(0,0,0,.12),0 14px 26px rgba(0,0,0,.12);transition:transform .15s}
-.card:active{transform:translateY(6px) scale(.98)}
-.card svg{flex:1;width:100%;min-height:0;overflow:visible;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
-.card span{flex:none;background:#fff;color:#3a2210;font-weight:800;font-size:clamp(18px,3.4vmin,34px);line-height:1.1;padding:6px 20px 4px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:100%;text-align:center}
-@media (max-aspect-ratio:1/1){#menu{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.card span{font-size:clamp(17px,5vw,28px);padding:5px 14px 3px}}
-.card:nth-child(1) svg{animation:float 3s ease-in-out infinite}
-@keyframes float{50%{translate:0 -5%}}
-#g1{background:linear-gradient(#5cc8ff,#3a9bff)}#g2{background:linear-gradient(#ffa25c,#ff7a2b)}
-#g3{background:linear-gradient(#ff6f91,#ff3f6c)}#g4{background:linear-gradient(#5fd38a,#2fae62)}#g5{background:linear-gradient(#b48cff,#8a5cf0)}#g6{background:linear-gradient(#6fe0d0,#22b3a3)}
-#play{position:fixed;inset:0;display:none;background:#000}
+#menu{position:fixed;inset:0;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,4vw) max(24px,env(safe-area-inset-bottom))}
+header{max-width:1100px;margin:0 auto 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1;flex:1;white-space:nowrap}
+@media(max-width:600px){h1{flex-basis:100%}#homeBtn{margin-inline-start:auto}}
+h1 small{display:block;font-weight:500;font-size:clamp(14px,2vw,17px);color:var(--soft);margin-top:4px}
+#ages{display:flex;gap:4px;padding:5px;background:var(--panel);border-radius:999px;box-shadow:0 3px 0 rgba(59,47,38,.08)}
+.age{border:0;border-radius:999px;height:44px;padding:0 18px;font-weight:600;font-size:18px;background:transparent;white-space:nowrap}
+.age.on{background:#f3c969;color:#3b2f26}
+#homeBtn{border:0;border-radius:999px;height:54px;padding:0 18px;background:var(--panel);font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(59,47,38,.08)}
+h2{max-width:1100px;margin:22px auto 12px;font-weight:600;font-size:clamp(20px,3vw,26px);display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:2px}
+.grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,200px),1fr));gap:clamp(12px,2vw,20px)}
+.card{border:0;border-radius:28px;background:var(--c);aspect-ratio:1/1.02;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10% 8% 8%;gap:6px;box-shadow:0 8px 0 color-mix(in srgb,var(--c) 70%,#3b2f26),0 14px 24px rgba(59,47,38,.08);transition:transform .2s}
+.card:active{transform:translateY(5px)}
+.card svg{flex:1;width:100%;min-height:0;overflow:visible;filter:drop-shadow(0 4px 3px rgba(59,47,38,.12))}
+.card span{flex:none;font-weight:600;font-size:clamp(16px,2.2vw,22px);line-height:1.1;color:#3b2f26;text-align:center}
+#play{position:fixed;inset:0;display:none;background:#000;z-index:5}
 #play.on{display:block}
 #play iframe{width:100%;height:100%;border:0;display:block}
-#back{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);display:grid;place-items:center;z-index:5}
+#back{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:52px;height:52px;border-radius:50%;border:0;background:#fffaf0;box-shadow:0 4px 0 rgba(0,0,0,.18);display:grid;place-items:center;z-index:6}
+#sheet{position:fixed;inset:0;display:none;z-index:8;background:rgba(59,47,38,.35);align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet>div{background:var(--panel);width:min(100%,720px);max-height:86vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 22px max(24px,env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 4px;font-size:26px;font-weight:700}
+#sheet p{margin:0 0 14px;color:var(--soft);font-size:16px;line-height:1.4;user-select:text}
+#sheet ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#sheet li{background:var(--bg);border-radius:18px;padding:12px 16px;display:grid;gap:2px;user-select:text}
+#sheet li b{font-size:17px}#sheet li span{font-size:16px;line-height:1.4}
+#close{margin-top:16px;border:0;border-radius:999px;height:52px;width:100%;background:var(--terra);color:#fff;font-weight:600;font-size:18px}
 </style>
-<div id="ages" role="group" aria-label="Edad"><button class="age" data-a="3">3 años</button><button class="age" data-a="4">4+ años</button></div>
 <div id="menu">
-  <button class="card" id="g1" data-f="globos.html" aria-label="Globos de colores">
-    <svg viewBox="0 0 120 140"><path d="M40 92 Q34 112 44 136" stroke="#fff" stroke-width="2" fill="none"/><path d="M82 82 Q90 104 78 136" stroke="#fff" stroke-width="2" fill="none"/>
+  <header>
+    <h1>Mis juegos<small>Aprender jugando, a su ritmo</small></h1>
+    <div id="ages" role="group" aria-label="Edad"><button class="age" data-a="3">3 años</button><button class="age" data-a="4">4+ años</button></div>
+    <button id="homeBtn"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="#7fa37a"/></svg>Para la casa</button>
+  </header>
+  <h2>Explorar con calma</h2>
+  <div class="grid"><button class="card" data-f="huerto.html" style="--c:#e3ecc2" aria-label="Mi huerto"><svg viewBox="0 0 120 110"><ellipse cx="60" cy="98" rx="52" ry="12" fill="#8a5a3b"/><ellipse cx="60" cy="94" rx="48" ry="9" fill="#a8744a"/><path d="M42 94 V28" stroke="#7fa37a" stroke-width="5" stroke-linecap="round"/><path d="M42 80 q14 -14 26 -6 q-14 8 -26 6Z M42 66 q-16 -14 -26 -4 q14 8 26 4Z M42 50 q14 -14 24 -6 q-12 8 -24 6Z" fill="#7fa37a"/><path d="M42 28 l-6 -8 M42 28 l6 -8 M42 28 v-10" stroke="#d9a83a" stroke-width="2.4" stroke-linecap="round"/><path d="M48 60 Q55 70 48 82 Q41 70 48 60Z" fill="#f3c969"/><path d="M82 94 Q74 80 84 70 Q92 60 82 48" stroke="#5b7f56" stroke-width="3.5" fill="none"/><circle cx="76" cy="76" r="7" fill="#e0614a"/><circle cx="90" cy="64" r="7" fill="#e0614a"/><circle cx="78" cy="54" r="6" fill="#e0614a"/></svg><span>Mi huerto</span></button><button class="card" data-f="mayas.html" style="--c:#efdcb8" aria-label="Frijoles y palitos"><svg viewBox="0 0 120 110"><rect x="12" y="10" width="96" height="90" rx="10" fill="#f3e3c0" stroke="#d9bf8f" stroke-width="2"/><g fill="#6b3a24"><path transform="translate(34 34) scale(1.6)" d="M-8 -1 C-4 -10 8 -8 8 -1 C8 5 1 5 -1 3 C-3 7 -10 5 -8 -1Z"/><path transform="translate(60 34) scale(1.6) rotate(20)" d="M-8 -1 C-4 -10 8 -8 8 -1 C8 5 1 5 -1 3 C-3 7 -10 5 -8 -1Z"/><path transform="translate(86 34) scale(1.6) rotate(-15)" d="M-8 -1 C-4 -10 8 -8 8 -1 C8 5 1 5 -1 3 C-3 7 -10 5 -8 -1Z"/></g><rect x="22" y="56" width="76" height="12" rx="6" fill="#b07b4f"/><rect x="22" y="76" width="76" height="12" rx="6" fill="#b07b4f"/></svg><span>Frijoles y palitos</span></button><button class="card" data-f="respira.html" style="--c:#ead9f0" aria-label="Respira conmigo"><svg viewBox="0 0 120 110"><circle cx="60" cy="48" r="44" fill="none" stroke="#b89ac6" stroke-width="2.5" stroke-dasharray="4 6"/><ellipse cx="60" cy="46" rx="32" ry="35" fill="#a98bbd"/><path d="M60 81 l-5 7 h10z" fill="#a98bbd"/><path d="M60 88 q-4 10 3 20" stroke="#8c6a9e" stroke-width="2" fill="none"/><ellipse cx="48" cy="32" rx="6" ry="10" fill="#fff" opacity=".35" transform="rotate(-25 48 32)"/><path d="M48 46 q4 3 8 0 M64 46 q4 3 8 0" stroke="#3b2f26" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M53 58 Q60 63 67 58" stroke="#3b2f26" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><span>Respira conmigo</span></button><button class="card" data-f="muevete.html" style="--c:#f5dfd6" aria-label="Muévete como…"><svg viewBox="0 0 120 110"><path d="M14 80 q8 -6 14 0 M10 66 q8 -6 14 0" stroke="#d9734e" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(6 -10)"><ellipse cx="60" cy="74" rx="30" ry="21" fill="#7fbf6a"/><ellipse cx="60" cy="81" rx="19" ry="12" fill="#c7e6b0"/><circle cx="46" cy="53" r="10" fill="#7fbf6a"/><circle cx="74" cy="53" r="10" fill="#7fbf6a"/><circle cx="46" cy="52" r="5.5" fill="#fff"/><circle cx="74" cy="52" r="5.5" fill="#fff"/><circle cx="47" cy="53" r="3" fill="#3b2f26"/><circle cx="75" cy="53" r="3" fill="#3b2f26"/><path d="M48 70 Q60 79 72 70" stroke="#3b2f26" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M32 90 q-14 6 -16 14 M88 90 q14 6 16 14" stroke="#7fbf6a" stroke-width="7" fill="none" stroke-linecap="round"/></g></svg><span>Muévete como…</span></button></div>
+  <h2>Jugar</h2>
+  <div class="grid"><button class="card" data-f="globos.html" style="--c:#cfe6f2" aria-label="Globos"><svg viewBox="0 0 120 140"><path d="M40 92 Q34 112 44 136" stroke="#fff" stroke-width="2" fill="none"/><path d="M82 82 Q90 104 78 136" stroke="#fff" stroke-width="2" fill="none"/>
       <ellipse cx="40" cy="52" rx="30" ry="36" fill="#ff3b4e"/><path d="M40 88 l-5 7 h10z" fill="#c21f33"/><ellipse cx="28" cy="36" rx="6" ry="11" fill="#fff" opacity=".45" transform="rotate(-25 28 36)"/>
       <ellipse cx="82" cy="46" rx="28" ry="34" fill="#ffd23f"/><path d="M82 80 l-5 7 h10z" fill="#e0a800"/><ellipse cx="71" cy="31" rx="6" ry="10" fill="#fff" opacity=".5" transform="rotate(-25 71 31)"/>
       <circle cx="32" cy="52" r="3.5" fill="#222"/><circle cx="48" cy="52" r="3.5" fill="#222"/><path d="M33 62 Q40 69 47 62" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="74" cy="46" r="3.5" fill="#222"/><circle cx="90" cy="46" r="3.5" fill="#222"/><path d="M75 56 Q82 63 89 56" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-    <span>Globos</span></button>
-  <button class="card" id="g2" data-f="dinos.html" aria-label="Huevos de dinosaurio">
-    <svg viewBox="0 0 120 120"><ellipse cx="60" cy="104" rx="50" ry="12" fill="#7a4a1e"/>
+      <circle cx="74" cy="46" r="3.5" fill="#222"/><circle cx="90" cy="46" r="3.5" fill="#222"/><path d="M75 56 Q82 63 89 56" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Globos</span></button><button class="card" data-f="animales.html" style="--c:#cdeae4" aria-label="Animalitos"><svg viewBox="0 0 140 110"><g transform="translate(2 8)"><circle cx="50" cy="50" r="48" fill="#fff" opacity=".35" stroke="#fff" stroke-width="3"/><g transform="translate(6 6) scale(.88)"><path d="M24 26 Q14 12 22 8 Q26 18 32 24Z M76 26 Q86 12 78 8 Q74 18 68 24Z" fill="#f3dcb5"/><ellipse cx="14" cy="38" rx="12" ry="7" fill="#fff"/><ellipse cx="86" cy="38" rx="12" ry="7" fill="#fff"/><ellipse cx="50" cy="50" rx="34" ry="32" fill="#fff"/><path d="M26 30 Q36 24 40 36 Q30 44 24 38Z M66 54 Q78 48 80 60 Q72 66 66 60Z" fill="#333"/><ellipse cx="50" cy="70" rx="24" ry="15" fill="#ffb3c7"/><ellipse cx="42" cy="70" rx="3.5" ry="5" fill="#c9627e"/><ellipse cx="58" cy="70" rx="3.5" ry="5" fill="#c9627e"/><circle cx="37" cy="46" r="5" fill="#222"/><circle cx="63" cy="46" r="5" fill="#222"/></g></g>
+      <g transform="translate(86 46)"><circle cx="26" cy="26" r="26" fill="#fff" opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="28" r="18" fill="#ffe66d"/><path d="M22 10 Q24 4 27 9 Q29 3 31 10" fill="#ffd23f" stroke="#f5b800" stroke-width="1.5"/><path d="M21 31 L31 31 L26 37Z" fill="#ff8c2b"/><circle cx="19" cy="25" r="3" fill="#222"/><circle cx="33" cy="25" r="3" fill="#222"/></g></svg><span>Animalitos</span></button><button class="card" data-f="dinos.html" style="--c:#f7d9bf" aria-label="Dinos"><svg viewBox="0 0 120 120"><ellipse cx="60" cy="104" rx="50" ry="12" fill="#7a4a1e"/>
       <g transform="translate(4 0)"><path d="M40 64 Q15 70 2 84 Q25 82 44 76Z" fill="#38c172"/><rect x="46" y="74" width="12" height="20" rx="6" fill="#1f8f4e"/><rect x="66" y="74" width="12" height="20" rx="6" fill="#1f8f4e"/><ellipse cx="58" cy="64" rx="26" ry="22" fill="#38c172"/><ellipse cx="62" cy="70" rx="15" ry="13" fill="#c9f2d6"/><ellipse cx="76" cy="44" rx="13" ry="16" fill="#38c172"/><ellipse cx="90" cy="32" rx="24" ry="17" fill="#38c172"/><path d="M92 40 Q102 46 112 38" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="92" cy="26" r="7" fill="#fff"/><circle cx="94" cy="26" r="4" fill="#222"/></g>
-      <path d="M22 96 l10 -10 l8 8 l10 -10 l10 10 l10 -10 l10 10 l8 -8 l10 10 Q96 112 60 114 Q24 112 22 96Z" fill="#fff4d6" stroke="#e7cfa3" stroke-width="2"/></svg>
-    <span>Dinos</span></button>
-  <button class="card" id="g3" data-f="numeros.html" aria-label="Números y letras">
-    <svg viewBox="0 0 120 120"><rect x="6" y="40" width="54" height="54" rx="10" fill="#3a86ff"/><rect x="60" y="20" width="54" height="54" rx="10" fill="#ffbe0b"/><rect x="34" y="66" width="54" height="50" rx="10" fill="#38c172" opacity="0"/>
+      <path d="M22 96 l10 -10 l8 8 l10 -10 l10 10 l10 -10 l10 10 l8 -8 l10 10 Q96 112 60 114 Q24 112 22 96Z" fill="#fff4d6" stroke="#e7cfa3" stroke-width="2"/></svg><span>Dinos</span></button><button class="card" data-f="numeros.html" style="--c:#f6cfd6" aria-label="Números y letras"><svg viewBox="0 0 120 120"><rect x="6" y="40" width="54" height="54" rx="10" fill="#3a86ff"/><rect x="60" y="20" width="54" height="54" rx="10" fill="#ffbe0b"/><rect x="34" y="66" width="54" height="50" rx="10" fill="#38c172" opacity="0"/>
       <text x="33" y="82" font-family="Baloo 2,system-ui" font-weight="800" font-size="40" fill="#fff" text-anchor="middle">1</text><text x="87" y="62" font-family="Baloo 2,system-ui" font-weight="800" font-size="40" fill="#fff" text-anchor="middle">A</text>
-      <rect x="46" y="72" width="44" height="44" rx="9" fill="#9b5de5"/><text x="68" y="106" font-family="Baloo 2,system-ui" font-weight="800" font-size="32" fill="#fff" text-anchor="middle">2</text></svg>
-    <span>Números y letras</span></button>
-  <button class="card" id="g4" data-f="programa.html" aria-label="Dino programador">
-    <svg viewBox="0 0 120 120"><rect x="4" y="10" width="112" height="70" rx="12" fill="#7cc45a"/><path d="M20 46 H70" stroke="#fff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <rect x="46" y="72" width="44" height="44" rx="9" fill="#9b5de5"/><text x="68" y="106" font-family="Baloo 2,system-ui" font-weight="800" font-size="32" fill="#fff" text-anchor="middle">2</text></svg><span>Números y letras</span></button><button class="card" data-f="programa.html" style="--c:#d4e6c3" aria-label="Camino del dino"><svg viewBox="0 0 120 120"><rect x="4" y="10" width="112" height="70" rx="12" fill="#7cc45a"/><path d="M20 46 H70" stroke="#fff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
       <path d="M78 34 C68 26 58 34 60 48 C62 60 72 64 78 60 C84 64 94 60 96 48 C98 34 88 26 78 34Z" fill="#ff3b4e"/><path d="M78 34 Q80 26 84 22" stroke="#7a4a1e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <g><rect x="6" y="88" width="30" height="30" rx="8" fill="#38c172"/><path d="M14 103 H28 M22 96 l7 7 -7 7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
       <g><rect x="45" y="88" width="30" height="30" rx="8" fill="#38c172"/><path d="M53 103 H67 M61 96 l7 7 -7 7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g><rect x="84" y="88" width="30" height="30" rx="8" fill="#ff8c2b"/><path d="M94 96 v14 l12 -7z" fill="#fff"/></g></svg>
-    <span>Camino del dino</span></button>
-  <button class="card" id="g5" data-f="robot.html" aria-label="Robot bailarín">
-    <svg viewBox="0 0 200 240"><g transform="rotate(-6 100 230)"><rect x="70" y="180" width="20" height="42" rx="10" fill="#2a5fc9"/><rect x="110" y="180" width="20" height="42" rx="10" fill="#2a5fc9"/><ellipse cx="78" cy="226" rx="18" ry="9" fill="#ff8c2b"/><ellipse cx="122" cy="226" rx="18" ry="9" fill="#ff8c2b"/>
+      <g><rect x="84" y="88" width="30" height="30" rx="8" fill="#ff8c2b"/><path d="M94 96 v14 l12 -7z" fill="#fff"/></g></svg><span>Camino del dino</span></button><button class="card" data-f="robot.html" style="--c:#ddd3f2" aria-label="Robot bailarín"><svg viewBox="0 0 200 240"><g transform="rotate(-6 100 230)"><rect x="70" y="180" width="20" height="42" rx="10" fill="#2a5fc9"/><rect x="110" y="180" width="20" height="42" rx="10" fill="#2a5fc9"/><ellipse cx="78" cy="226" rx="18" ry="9" fill="#ff8c2b"/><ellipse cx="122" cy="226" rx="18" ry="9" fill="#ff8c2b"/>
       <g transform="rotate(-130 34 122)"><rect x="22" y="112" width="24" height="64" rx="12" fill="#4b8dff"/><circle cx="34" cy="178" r="12" fill="#ffd23f"/></g><rect x="154" y="112" width="24" height="64" rx="12" fill="#4b8dff"/><circle cx="166" cy="178" r="12" fill="#ffd23f"/>
       <rect x="46" y="108" width="108" height="84" rx="22" fill="#3a86ff"/><rect x="70" y="124" width="60" height="38" rx="10" fill="#d6e6ff"/><path d="M100 154 C86 144 84 134 92 131 C96 130 99 132 100 135 C101 132 104 130 108 131 C116 134 114 144 100 154Z" fill="#ff4d6d"/>
       <path d="M100 40 V18" stroke="#2a5fc9" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="14" r="9" fill="#ff4d6d"/><rect x="52" y="38" width="96" height="74" rx="26" fill="#5aa0ff"/><rect x="64" y="50" width="72" height="50" rx="18" fill="#203a74"/><circle cx="84" cy="72" r="9" fill="#7ff0ff"/><circle cx="116" cy="72" r="9" fill="#7ff0ff"/><ellipse cx="100" cy="92" rx="10" ry="6" fill="#7ff0ff"/></g>
-      <path d="M170 40 v-26 l18 -4 v24" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="165" cy="42" r="7" fill="#fff"/><circle cx="183" cy="36" r="7" fill="#fff"/></svg>
-    <span>Robot bailarín</span></button>
-  <button class="card" id="g6" data-f="animales.html" aria-label="Animalitos">
-    <svg viewBox="0 0 140 110"><g transform="translate(2 8)"><circle cx="50" cy="50" r="48" fill="#fff" opacity=".35" stroke="#fff" stroke-width="3"/><g transform="translate(6 6) scale(.88)"><path d="M24 26 Q14 12 22 8 Q26 18 32 24Z M76 26 Q86 12 78 8 Q74 18 68 24Z" fill="#f3dcb5"/><ellipse cx="14" cy="38" rx="12" ry="7" fill="#fff"/><ellipse cx="86" cy="38" rx="12" ry="7" fill="#fff"/><ellipse cx="50" cy="50" rx="34" ry="32" fill="#fff"/><path d="M26 30 Q36 24 40 36 Q30 44 24 38Z M66 54 Q78 48 80 60 Q72 66 66 60Z" fill="#333"/><ellipse cx="50" cy="70" rx="24" ry="15" fill="#ffb3c7"/><ellipse cx="42" cy="70" rx="3.5" ry="5" fill="#c9627e"/><ellipse cx="58" cy="70" rx="3.5" ry="5" fill="#c9627e"/><circle cx="37" cy="46" r="5" fill="#222"/><circle cx="63" cy="46" r="5" fill="#222"/></g></g>
-      <g transform="translate(86 46)"><circle cx="26" cy="26" r="26" fill="#fff" opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="28" r="18" fill="#ffe66d"/><path d="M22 10 Q24 4 27 9 Q29 3 31 10" fill="#ffd23f" stroke="#f5b800" stroke-width="1.5"/><path d="M21 31 L31 31 L26 37Z" fill="#ff8c2b"/><circle cx="19" cy="25" r="3" fill="#222"/><circle cx="33" cy="25" r="3" fill="#222"/></g></svg>
-    <span>Animalitos</span></button>
+      <path d="M170 40 v-26 l18 -4 v24" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="165" cy="42" r="7" fill="#fff"/><circle cx="183" cy="36" r="7" fill="#fff"/></svg><span>Robot bailarín</span></button></div>
 </div>
-<div id="play"><iframe id="frame" title="Juego" allow="autoplay"></iframe><button id="back" aria-label="Volver al menú"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="#ff8c2b"/></svg></button></div>
+<div id="sheet" role="dialog" aria-label="Para la casa"><div>
+  <h3>Para la casa</h3>
+  <p>La pantalla es solo un puente. Sesiones cortas (10 a 15 minutos), juntos, y luego llevar el juego al mundo real.</p>
+  <ul><li><b>Mi huerto</b><span>Siembren un frijol en un vaso con algodón húmedo junto a la ventana. Obsérvenlo cada mañana y platiquen qué cambió.</span></li><li><b>Frijoles y palitos</b><span>En la mesa, con frijoles y palitos de madera de verdad: ella pone frijoles y, cuando junta cinco, los cambia por un palito.</span></li><li><b>Respira conmigo</b><span>Úsenlo antes de dormir o después de un enojo, ya calmados. Durante el día, pongan nombre a las emociones: &quot;parece que estás frustrada&quot;.</span></li><li><b>Muévete como…</b><span>Jueguen a las estatuas con su música favorita en la sala. Que ella invente un animal nuevo y ustedes lo imiten.</span></li><li><b>Globos y Animalitos</b><span>Busquen colores por la casa (&quot;¿qué hay rojo en la cocina?&quot;) e imiten sonidos de animales en un paseo.</span></li><li><b>Números y letras</b><span>Cuenten todo lo que se pueda: escalones, cucharas, uvas. Busquen la letra de su nombre en las cajas del súper.</span></li><li><b>Camino del dino y Robot</b><span>Jueguen a &quot;papá robot&quot;: ella te da instrucciones (adelante, gira, salta) con flechas de papel en el piso.</span></li></ul>
+  <button id="close">Cerrar</button>
+</div></div>
+<div id="play"><iframe id="frame" title="Juego" allow="autoplay"></iframe><button id="back" aria-label="Volver al menú"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="#d9734e"/></svg></button></div>
 <script>
 {
-const menu=document.getElementById('menu'),play=document.getElementById('play'),frame=document.getElementById('frame');
+const menu=document.getElementById('menu'),play=document.getElementById('play'),frame=document.getElementById('frame'),sheet=document.getElementById('sheet');
 let age='3';try{age=localStorage.getItem('edad')||'3'}catch(e){}
 function drawAges(){document.querySelectorAll('.age').forEach(b=>b.classList.toggle('on',b.dataset.a===age))}
 document.querySelectorAll('.age').forEach(b=>b.addEventListener('click',()=>{age=b.dataset.a;try{localStorage.setItem('edad',age)}catch(e){}drawAges()}));drawAges();
-function open(f){frame.src=f+(age==='4'?'?nivel=4':'');document.getElementById('ages').style.display='none';play.classList.add('on');menu.style.visibility='hidden';try{history.replaceState(null,'','#'+f.replace('.html',''))}catch(e){}}
-function close(){try{frame.contentWindow.speechSynthesis.cancel()}catch(e){}frame.src='about:blank';play.classList.remove('on');menu.style.visibility='visible';document.getElementById('ages').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+const GAMES=[...document.querySelectorAll('.card')].map(c=>c.dataset.f.replace('.html',''));
+function open(f){frame.src=f+(age==='4'?'?nivel=4':'');play.classList.add('on');menu.style.visibility='hidden';try{history.replaceState(null,'','#'+f.replace('.html',''))}catch(e){}}
+function close(){try{frame.contentWindow.speechSynthesis.cancel()}catch(e){}frame.src='about:blank';play.classList.remove('on');menu.style.visibility='visible';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>open(c.dataset.f)));
 document.getElementById('back').addEventListener('click',close);
-const h=location.hash.slice(1);if(['globos','dinos','numeros','programa','robot','animales'].includes(h))open(h+'.html');
+document.getElementById('homeBtn').addEventListener('click',()=>sheet.classList.add('on'));
+document.getElementById('close').addEventListener('click',()=>sheet.classList.remove('on'));
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
+const h=location.hash.slice(1);if(GAMES.includes(h))open(h+'.html');
 }
 </script>
 </body>

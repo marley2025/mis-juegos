@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Frijoles y palitos</title>
+<meta name="claude:search" content="Juego de matemática mesoamericana para preescolar: la niña pone frijoles sobre un petate y cada cinco frijoles se convierten en un palito, como en la numeración maya; el caracol es el cero. Modo explorar y modo construir un número. Con voz en español, estilo Montessori, sin puntos ni tiempo.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script>if(window.top!==window)document.documentElement.classList.add("emb")</script>
+<style>
+/* VOICE: sereno, de taller; descubrir, no competir
+   IDEA: un petate con un papel amate encima, frijoles en una jícara, como la mesa del taller de matemáticas
+   PICTURE: el amate con el número maya grande; al lado el número en cifra
+   COLOUR and TYPE: tejido de palma, amate, barro, frijol café; Fredoka
+   LAYOUT: pestañas arriba, amate y cifra al centro, jícara y botones abajo */
+:root{color-scheme:light dark;--mat1:light-dark(#e7cf9d,#4a3b26);--mat2:light-dark(#dcbf86,#3f321f);--ink:light-dark(#3b2f26,#f4ecdf);--panel:light-dark(rgba(255,250,240,.85),rgba(255,255,255,.1));--terra:#c8643e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:4px solid var(--terra);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;background:repeating-linear-gradient(45deg,var(--mat1) 0 14px,var(--mat2) 14px 28px),var(--mat1);background-blend-mode:normal;display:flex;flex-direction:column;align-items:center;gap:1.6vh;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(0,0,0,.04) 14px 28px);pointer-events:none}
+#top{position:relative;width:100%;max-width:820px;display:flex;align-items:center;gap:10px}
+.emb #top{padding-left:62px}
+#tabs{display:flex;background:var(--panel);border-radius:999px;padding:4px;gap:4px}
+.tab{border:0;background:transparent;border-radius:999px;height:46px;padding:0 18px;font-weight:600;font-size:18px}
+.tab.on{background:var(--terra);color:#fff}
+.corner{margin-inline-start:auto;width:50px;height:50px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center}
+#work{position:relative;flex:1;width:100%;max-width:820px;display:flex;align-items:center;justify-content:center;gap:3vmin}
+@media (max-aspect-ratio:4/5){#work{flex-direction:column-reverse}}
+#amate{position:relative;height:min(60vh,83vw,440px);aspect-ratio:300/280;background:radial-gradient(ellipse at 30% 20%,#f3e3c0,#e2c896);border-radius:14px 22px 16px 26px;box-shadow:0 12px 24px rgba(59,47,38,.25),inset 0 0 40px rgba(138,90,54,.25)}
+@media (max-aspect-ratio:4/5){#amate{height:auto;width:min(86vw,420px)}}
+#amate::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(8deg,transparent 0 9px,rgba(138,90,54,.07) 9px 10px),repeating-linear-gradient(98deg,transparent 0 13px,rgba(138,90,54,.06) 13px 14px)}
+#amate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bean{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-40px) scale(.4);opacity:0}}
+.bar{transform-box:fill-box;transform-origin:center;animation:barIn .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes barIn{from{transform:scaleX(.1);opacity:0}}
+.merge{transition:transform .7s ease-in,opacity .7s ease-in}
+#numPanel{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:150px}
+#num{font-weight:700;font-size:clamp(80px,22vmin,170px);line-height:.9;color:var(--terra);text-shadow:0 5px 0 rgba(59,47,38,.15)}
+#numWord{font-size:clamp(20px,4vmin,30px);font-weight:600;text-align:center;min-height:1.3em}
+#goal{display:none;align-items:center;gap:8px;background:var(--panel);border-radius:18px;padding:6px 16px;font-weight:600;font-size:20px}
+#goal b{font-size:40px;color:#3b2f26;background:#f3c969;border-radius:12px;padding:0 12px;line-height:1.2}
+.build #goal{display:flex}
+#controls{position:relative;display:flex;gap:clamp(10px,3vw,22px);align-items:center;justify-content:center;flex-wrap:wrap}
+.big{height:clamp(70px,16vmin,100px);border:0;border-radius:28px;padding:0 22px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(18px,3.4vmin,24px);box-shadow:0 6px 0 rgba(59,47,38,.25)}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(59,47,38,.25)}
+.big svg{height:70%;width:auto}
+#add{background:#fffaf0}#rem{background:#f0e2c6}#next{background:#7fa37a;color:#fff;display:none}
+.done #next{display:flex}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:rgba(59,47,38,.25)}
+#play{width:min(56vw,230px);aspect-ratio:1;border-radius:50%;border:0;background:var(--terra);box-shadow:0 10px 0 #9a4a2c;display:grid;place-items:center;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.05}}
+</style>
+<div id="stage">
+  <div id="top">
+    <div id="tabs"><button class="tab on" data-m="explore">Explorar</button><button class="tab" data-m="build">Construir</button></div>
+    <button id="mute" class="corner" aria-label="Sonido"><svg width="24" height="24" viewBox="0 0 24 24"><path id="mi" d="M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="work">
+    <div id="amate"><svg id="board" viewBox="0 0 300 280" aria-label="Número maya"></svg></div>
+    <div id="numPanel"><div id="goal">Haz el <b id="goalN">3</b></div><div id="num">0</div><div id="numWord">cero</div></div>
+  </div>
+  <div id="controls">
+    <button class="big" id="rem" aria-label="Quitar un frijol"><svg viewBox="0 0 60 40"><path d="M14 20h32" stroke="#8a5a36" stroke-width="6" stroke-linecap="round"/></svg>Quitar</button>
+    <button class="big" id="add" aria-label="Poner un frijol"><svg viewBox="0 0 70 50"><path d="M4 18 Q35 58 66 18Z" fill="#b5532f"/><path d="M4 18 Q35 26 66 18" stroke="#8a3a20" stroke-width="3" fill="#7a3a22"/><g transform="translate(24 12) rotate(-20)"><path d="M0 0 C6 -7 16 -5 16 2 C16 8 9 8 7 6 C5 9 -2 8 0 0Z" fill="#6b3a24"/></g><g transform="translate(38 10) rotate(15)"><path d="M0 0 C6 -7 16 -5 16 2 C16 8 9 8 7 6 C5 9 -2 8 0 0Z" fill="#7d4a2e"/></g></svg>Poner frijol</button>
+    <button class="big" id="next">Otro número</button>
+  </div>
+  <div id="start"><button id="play" aria-label="Empezar"><svg width="44%" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg></button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const AGE4=/[?&]nivel=4/.test(location.search);
+const W=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve'];
+let n=0,mode='explore',goal=0,muted=false,ctx=null,busy=false,rots=[];
+const BEAN=(x,y,r,i)=>`<g class="bpos" data-x="${x}" transform="translate(${x} ${y})"><g class="bean" data-b="${i}"><g transform="rotate(${r}) scale(2.5)"><path d="M-8 -1 C-4 -10 8 -8 8 -1 C8 5 1 5 -1 3 C-3 7 -10 5 -8 -1Z" fill="#6b3a24"/><path d="M-5 -4 C-2 -7 3 -7 5 -4" stroke="#a0623e" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g></g>`;
+const STICK=(y,i)=>`<g class="bar" data-s="${i}"><rect x="34" y="${y-13}" width="232" height="26" rx="13" fill="#b07b4f"/><rect x="34" y="${y-13}" width="232" height="9" rx="4.5" fill="#c99566"/><path d="M60 ${y+4} h40 M140 ${y+2} h60 M220 ${y+5} h30" stroke="#8a5a36" stroke-width="2" stroke-linecap="round"/></g>`;
+const SHELL=`<g transform="translate(150 150)"><path d="M-60 20 C-70 -30 -20 -60 20 -50 C60 -40 70 0 50 30 C30 55 -40 55 -60 20Z" fill="#f7ede0" stroke="#c9a98a" stroke-width="3"/><path d="M-40 20 C-45 -15 -10 -35 15 -28 C40 -20 42 5 28 22 M-20 22 C-22 0 0 -14 15 -8 C28 -2 25 14 14 22" fill="none" stroke="#c9a98a" stroke-width="3"/><path d="M-60 20 Q0 40 50 30" fill="none" stroke="#c9a98a" stroke-width="3"/></g>`;
+const dotsY=70,barsY=[132,178,224];
+function layout(beans){const sp=56,x0=150-(beans-1)*sp/2;return Array.from({length:beans},(_,i)=>[x0+i*sp,dotsY])}
+function render(newBean){
+  const sticks=Math.floor(n/5),beans=n%5,b=$('board');
+  if(n===0){b.innerHTML=SHELL;return}
+  while(rots.length<beans)rots.push(-30+Math.random()*60);rots.length=beans;
+  b.innerHTML=layout(beans).map(([x,y],i)=>BEAN(x,y,rots[i],i)).join('')+Array.from({length:sticks},(_,i)=>STICK(barsY[i],i)).join('');
+  if(!newBean)b.querySelectorAll('.bean').forEach(e=>e.style.animation='none');
+  if(newBean!=='bar')b.querySelectorAll('.bar').forEach(e=>e.style.animation='none');
+}
+function show(){$('num').textContent=n;$('numWord').textContent=W[n]}
+function describe(){const s=Math.floor(n/5),b=n%5;if(n===0)return 'Cero. Los mayas lo escribían con un caracol.';
+  const parts=[];if(s)parts.push(s===1?'un palito':W[s]+' palitos');if(b)parts.push(b===1?'un frijol':W[b]+' frijoles');return `${W[n][0].toUpperCase()+W[n].slice(1)}: ${parts.join(' y ')}.`}
+async function add(){
+  if(busy)return;if(n>=19){say('Diecinueve es el número más grande que cabe en este piso. ¡Muy alto!');return}
+  n++;rots.push(-30+Math.random()*60);
+  if(n%5===0){
+    busy=true;const sticks=n/5-1,b=$('board');
+    b.innerHTML=layout(5).map(([x,y],i)=>BEAN(x,y,rots[i]??0,i)).join('')+Array.from({length:sticks},(_,i)=>STICK(barsY[i],i)).join('');
+    b.querySelectorAll('.bar').forEach(e=>e.style.animation='none');[...b.querySelectorAll('.bean')].slice(0,4).forEach(e=>e.style.animation='none');
+    tone(440+n*30,0,.15);show();sayNow(W[n]);
+    await sleep(650);
+    b.querySelectorAll('.bpos').forEach(e=>{const x=+e.dataset.x;e.style.transform=`translate(${x}px,${dotsY}px)`;void e.getBoundingClientRect();e.classList.add('merge');e.style.transform=`translate(150px,${barsY[sticks]}px) scale(.6)`;e.style.opacity='0'});
+    await sleep(700);rots=[];render('bar');chime();
+    say(n===5?'¡Cinco frijoles se convierten en un palito! El palito vale cinco.':describe());busy=false;
+  }else{render(true);show();tone(440+n*30,0,.15);say(describe())}
+  check();
+}
+function remove(){
+  if(busy)return;if(n===0){say('No hay frijoles. Es cero, el caracol.');return}
+  const was=n%5===0;n--;rots.pop();
+  if(was){rots=[];for(let i=0;i<4;i++)rots.push(-30+Math.random()*60);render(true);say(`Quitamos uno: el palito se cambia por cuatro frijoles. ${describe()}`)}
+  else{render(false);say(describe())}
+  show();tone(330,0,.12,'sine',.12);check();
+}
+function check(){if(mode!=='build')return;
+  if(n===goal&&!document.body.classList.contains('done')){document.body.classList.add('done');setTimeout(()=>{chime();say(`¡Hiciste el ${W[goal]}! ${describe()} ¿Quieres otro número?`)},busy?1500:900)}
+  else if(n!==goal)document.body.classList.remove('done')}
+function newGoal(){let g;const max=AGE4?19:9;do{g=1+Math.floor(Math.random()*max)}while(g===goal);goal=g;$('goalN').textContent=g;document.body.classList.remove('done');say(`¿Puedes hacer el ${W[g]}?`)}
+function setMode(m){mode=m;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));
+  document.body.classList.toggle('build',m==='build');document.body.classList.remove('done');
+  if(m==='build'){n=0;rots=[];render();show();newGoal()}else say('Pon frijoles y mira qué pasa cuando juntas cinco.')}
+$('add').addEventListener('click',add);$('rem').addEventListener('click',remove);
+$('board').addEventListener('click',e=>{if(e.target.closest('.bean')||e.target.closest('.bar'))remove()});
+$('next').addEventListener('click',()=>{n=0;rots=[];render();show();newGoal()});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(!busy&&t.dataset.m!==mode)setMode(t.dataset.m)}));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(f,t0,dur,type='triangle',vol=.15){if(muted||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+dur)}
+function chime(){[523,659,784].forEach((f,i)=>tone(f,i*.12,.6,'sine',.09))}
+function voice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang==='es-MX')||vs.find(v=>v.lang&&v.lang.startsWith('es'))}
+function say(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.82;u.pitch=1.1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function sayNow(t){if(muted||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=1;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('mute').addEventListener('click',()=>{muted=!muted;$('mi').setAttribute('d',muted?'M3 9v6h4l5 4V5L7 9H3z M16 9l6 6 M22 9l-6 6':'M3 9v6h4l5 4V5L7 9H3z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14');if(muted&&'speechSynthesis' in window)speechSynthesis.cancel()});
+$('play').addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}$('start').remove();
+  if(AGE4)setMode('build');else say('Los mayas contaban con frijoles y palitos. Pon frijoles en el papel y mira qué pasa cuando juntas cinco.')});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+render();show();
+}
+</script>
+</body>
+</html>
