@@ -20,6 +20,7 @@ Colección de juegos educativos para niños de 3 a 5 años, en español, con voz
 | **Números y letras** | Contar del 1 al 10 y reconocer las vocales. |
 | **Camino del dino** | Programación: secuencias de flechas para llevar al dino a la manzana. |
 | **Robot bailarín** | Programación: secuencias y memoria, copiando el baile del robot. |
+| **Mi castillo** | Formas y construcción: arrastrar torres, muros, techos y banderas a su lugar; al terminar, la princesa saluda y se puede pasar de día a noche. |
 | **Animalitos** | Animales de la granja y sus sonidos. |
 
 El botón **Para la casa** sugiere una actividad sin pantalla para cada juego.
@@ -40,6 +41,6 @@ Abre `index.html` en el navegador, o publícalo con GitHub Pages (ver abajo).
 
 - `index.html`: menú principal
 - `huerto.html`, `semillas.html`, `respira.html`, `muevete.html`: explorar con calma
-- `globos.html`, `animales.html`, `dinos.html`, `numeros.html`, `programa.html`, `robot.html`: los juegos
+- `globos.html`, `animales.html`, `dinos.html`, `numeros.html`, `programa.html`, `robot.html`, `castillo.html`: los juegos
 
 Cada juego es un solo archivo HTML, sin dependencias ni compilación. La voz usa la síntesis de voz del navegador (`speechSynthesis`) y los sonidos se generan con Web Audio.
